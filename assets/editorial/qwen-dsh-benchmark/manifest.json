@@ -1,0 +1,127 @@
+[
+  {
+    "file": "01-le-protocole-du-benchmark.md",
+    "fr_title": "20 tâches, un modèle local : le protocole du benchmark",
+    "en_slug": "local-qwen-benchmark-protocol",
+    "sources": [
+      "- [Banc orh : protocole et vérifieur](/data/qwen-dsh-benchmark/protocole-orh.txt)",
+      "- [Résultats et comparaisons des campagnes](/data/qwen-dsh-benchmark/comparaisons.txt)",
+      "- [Journal du benchmark : extraits documentaires](/data/qwen-dsh-benchmark/journal-extraits.txt)"
+    ]
+  },
+  {
+    "file": "02-la-variance-l-ennemi-invisible.md",
+    "fr_title": "La variance, l’ennemi invisible",
+    "en_slug": "benchmark-variance-invisible-enemy",
+    "sources": [
+      "- [intervalle de Wilson, NIST](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm)",
+      "- [test exact de McNemar, statsmodels](https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html)",
+      "- [Banc orh : protocole et vérifieur](/data/qwen-dsh-benchmark/protocole-orh.txt)",
+      "- [Résultats et comparaisons des campagnes](/data/qwen-dsh-benchmark/comparaisons.txt)",
+      "- [Journal du benchmark : extraits documentaires](/data/qwen-dsh-benchmark/journal-extraits.txt)",
+      "- [Résultats par tâche : native128-qwen](/data/qwen-dsh-benchmark/native128-qwen.json)",
+      "- [Résultats par tâche : native128or-qwen](/data/qwen-dsh-benchmark/native128or-qwen.json)",
+      "- [Résultats par tâche : native128qcp-qwen](/data/qwen-dsh-benchmark/native128qcp-qwen.json)",
+      "- [Mesure des durées : protocole, horloge équivalente et résultats des trois tours](/data/qwen-dsh-benchmark/duree-des-essais.txt)"
+    ]
+  },
+  {
+    "file": "03-64k-128k-ce-qui-reste-en-tete.md",
+    "fr_title": "64k ou 128k : le temps passé à se souvenir",
+    "en_slug": "64k-128k-context-compaction",
+    "sources": [
+      "- [Banc orh : protocole et vérifieur](/data/qwen-dsh-benchmark/protocole-orh.txt)",
+      "- [Résultats et comparaisons des campagnes](/data/qwen-dsh-benchmark/comparaisons.txt)",
+      "- [Journal du benchmark : extraits documentaires](/data/qwen-dsh-benchmark/journal-extraits.txt)",
+      "- [Résultats par tâche : all-qwen-indep](/data/qwen-dsh-benchmark/all-qwen-indep.json)",
+      "- [Résultats par tâche : native128-qwen](/data/qwen-dsh-benchmark/native128-qwen.json)"
+    ]
+  },
+  {
+    "file": "04-code-mode-un-outil-ne-suffit-pas.md",
+    "fr_title": "Le Code Mode ne s’apprend pas en ajoutant un outil",
+    "en_slug": "code-mode-tool-not-skill",
+    "sources": [
+      "- [Banc orh : protocole et vérifieur](/data/qwen-dsh-benchmark/protocole-orh.txt)",
+      "- [Résultats et comparaisons des campagnes](/data/qwen-dsh-benchmark/comparaisons.txt)",
+      "- [Journal du benchmark : extraits documentaires](/data/qwen-dsh-benchmark/journal-extraits.txt)",
+      "- [Résultats par tâche : all-flashnext](/data/qwen-dsh-benchmark/all-flashnext.json)",
+      "- [Résultats par tâche : all-flashnext-ptc](/data/qwen-dsh-benchmark/all-flashnext-ptc.json)",
+      "- [Résultats par tâche : all-qwen-indep](/data/qwen-dsh-benchmark/all-qwen-indep.json)",
+      "- [Résultats par tâche : all-qwen-ptc](/data/qwen-dsh-benchmark/all-qwen-ptc.json)",
+      "- [Résultats par tâche : group-flashnext-ptc](/data/qwen-dsh-benchmark/group-flashnext-ptc.json)",
+      "- [Résultats par tâche : group-qwen-ptc](/data/qwen-dsh-benchmark/group-qwen-ptc.json)"
+    ]
+  },
+  {
+    "file": "05-planifier-avant-ou-apres-avoir-travaille.md",
+    "fr_title": "Faut-il planifier avant de connaître le problème ?",
+    "en_slug": "planning-before-or-after-exploration",
+    "sources": [
+      "- [Banc orh : protocole et vérifieur](/data/qwen-dsh-benchmark/protocole-orh.txt)",
+      "- [Résultats et comparaisons des campagnes](/data/qwen-dsh-benchmark/comparaisons.txt)",
+      "- [Journal du benchmark : extraits documentaires](/data/qwen-dsh-benchmark/journal-extraits.txt)",
+      "- [Mesure des durées : protocole, horloge équivalente et résultats des trois tours](/data/qwen-dsh-benchmark/duree-des-essais.txt)"
+    ]
+  },
+  {
+    "file": "06-qwen-code-dsh-au-dela-du-prompt.md",
+    "fr_title": "Copier le prompt ne copie pas le harness",
+    "en_slug": "copying-prompt-not-harness",
+    "sources": [
+      "- [Banc orh : protocole et vérifieur](/data/qwen-dsh-benchmark/protocole-orh.txt)",
+      "- [Résultats et comparaisons des campagnes](/data/qwen-dsh-benchmark/comparaisons.txt)",
+      "- [Journal du benchmark : extraits documentaires](/data/qwen-dsh-benchmark/journal-extraits.txt)",
+      "- [Résultats par tâche : native128qcp-qwen](/data/qwen-dsh-benchmark/native128qcp-qwen.json)"
+    ]
+  },
+  {
+    "file": "07-reprendre-une-reponse-coupee.md",
+    "fr_title": "Une réponse coupée ne devrait pas perdre toute la tentative",
+    "en_slug": "recovering-truncated-agent-responses",
+    "sources": [
+      "- [Banc orh : protocole et vérifieur](/data/qwen-dsh-benchmark/protocole-orh.txt)",
+      "- [Résultats et comparaisons des campagnes](/data/qwen-dsh-benchmark/comparaisons.txt)",
+      "- [Journal du benchmark : extraits documentaires](/data/qwen-dsh-benchmark/journal-extraits.txt)",
+      "- [Résultats par tâche : native128-qwen](/data/qwen-dsh-benchmark/native128-qwen.json)",
+      "- [Résultats par tâche : native128or-qwen](/data/qwen-dsh-benchmark/native128or-qwen.json)",
+      "- [Mesure des durées : protocole, horloge équivalente et résultats des trois tours](/data/qwen-dsh-benchmark/duree-des-essais.txt)"
+    ]
+  },
+  {
+    "file": "08-cache-kv-q4-memoire-conversations.md",
+    "fr_title": "Le cache q4 : que faire de la mémoire libérée ?",
+    "en_slug": "q4-kv-cache-memory-budget",
+    "sources": [
+      "- [Banc orh : protocole et vérifieur](/data/qwen-dsh-benchmark/protocole-orh.txt)",
+      "- [Résultats et comparaisons des campagnes](/data/qwen-dsh-benchmark/comparaisons.txt)",
+      "- [Journal du benchmark : extraits documentaires](/data/qwen-dsh-benchmark/journal-extraits.txt)",
+      "- [Cache KV : quatre paires de campagnes par tâche](/data/qwen-dsh-benchmark/q4-q8-campaigns.json)"
+    ]
+  },
+  {
+    "file": "09-mtp-accelerer-la-generation.md",
+    "fr_title": "MTP : avancer de plusieurs tokens sans avancer à l’aveugle",
+    "en_slug": "mtp-faster-token-generation",
+    "sources": [
+      "- [Banc orh : protocole et vérifieur](/data/qwen-dsh-benchmark/protocole-orh.txt)",
+      "- [Résultats et comparaisons des campagnes](/data/qwen-dsh-benchmark/comparaisons.txt)",
+      "- [Banc MTP : mesures des 24 générations](/data/qwen-dsh-benchmark/mtp-generations.json)",
+      "- [MTP : tableau complémentaire de 1 à 6 tokens proposés, 4 décembre 2026](/data/qwen-dsh-benchmark/mtp-extension.txt)"
+    ]
+  },
+  {
+    "file": "10-oracle-corriger-sans-apprendre-le-test.md",
+    "fr_title": "Pourquoi je ne renvoie pas les tests de l’oracle au harness",
+    "en_slug": "oracle-feedback-selection-held-out-tests",
+    "sources": [
+      "- [Gao, Schulman et Hilton, *Scaling Laws for Reward Model Overoptimization*, ICML 2023](https://arxiv.org/abs/2210.10760)",
+      "- [Pan et al., *Feedback Loops With Language Models Drive In-Context Reward Hacking*, ICML 2024](https://arxiv.org/abs/2402.06627)",
+      "- [Banc orh : protocole et vérifieur](/data/qwen-dsh-benchmark/protocole-orh.txt)",
+      "- [Résultats et comparaisons des campagnes](/data/qwen-dsh-benchmark/comparaisons.txt)",
+      "- [Résultats par tâche : all-qwen](/data/qwen-dsh-benchmark/all-qwen.json)",
+      "- [Résultats par tâche : all-qwen-indep](/data/qwen-dsh-benchmark/all-qwen-indep.json)",
+      "- [Mesure des durées : protocole, horloge équivalente et résultats des trois tours](/data/qwen-dsh-benchmark/duree-des-essais.txt)"
+    ]
+  }
+]

@@ -1,0 +1,110 @@
+# p(t) : durée par essai contre nombre d'essais (dsh 128k + reprise)
+
+Campagne terminée le 03/12 : 3 tours de 16 essais, soit 48 essais. La règle d'arrêt ne demande pas de tour 4.
+Le protocole et son amendement MTP sont dans `NOTES-experience.md` (sections du 02/12 et du 03/12). Ils ont été fixés avant tout résultat.
+
+## Conclusion
+
+**Le bon compromis est de 45 min par essai, soit environ 5 à 6 essais pour un budget de 240 min.**
+- Avec 60 min, on livre pratiquement autant de tâches : 0,06 tâche de moins sur 16.
+- Au-delà de 60 min, aucun essai ne passe de KO à OK. Allonger les essais ne fait qu'en réduire le nombre.
+- En dessous de 30 min, on perd nettement.
+
+Le choix ne change pas selon l'historique pris en compte (native128or seul, toutes les variantes native128, ou aucun) ni selon le budget (240 ou 120 min). Le risque que 45 min fasse perdre plus d'une tâche par rapport au meilleur choix est de 0 à 1 %.
+
+## Question
+
+Avec un budget fixe par tâche (240 min, et 120 min en variante), faut-il des essais longs ou davantage d'essais courts ? L'oracle évalue chaque essai mais ne renvoie aucun retour à l'agent.
+
+## Dispositif
+
+- **Configuration testée** : native128or, c'est-à-dire dsh en contexte natif 128k avec le plugin de reprise de sortie (`dsh-runtime-or:0.2.0-rc.2b`).
+  - Modèle Qwen3.8-27B, cache q8, 1 slot, temp 0,6.
+  - Aucun retour vers l'agent (`feedback: none`).
+- **Tâches** : 16 tâches DeepSWE. On exclut les 4 que native128or n'a jamais réussies en 65 essais (arktype, bandit-nosec, csstree, dasel).
+- **Mode** : `orh measure`, avec 1 essai indépendant par tâche et par tour, sans arrêt au premier succès.
+- **Sauvegardes** : on sauvegarde le dépôt pendant chaque essai, puis l'oracle évalue chaque sauvegarde aux échéances suivantes.
+  - r1, sans MTP, limite 60 min : 10, 20, 30 et 45 min réelles, et le patch final à 60.
+  - r2 et r3, avec MTP, limite 120 min équivalentes : 10, 20, 30, 45, 60, 75, 90, 105 et 120 min équivalentes.
+  - Les sauvegardes MTP ont lieu toutes les 2 min réelles. Chaque échéance prend la dernière sauvegarde dont le temps équivalent ne la dépasse pas.
+- **Horloge équivalente** (`orh/eqclock.py`) : pour chaque requête au serveur, le temps réel est remplacé par le temps qu'elle aurait pris sans MTP.
+  - Génération : ms par token sans MTP selon la profondeur de contexte, ajustées sur le log du tour 1. On passe de 18,1 à 22,5 ms par token entre 0 et 120k.
+  - Lecture du prompt : × 0,89, car elle est un peu plus lente avec MTP.
+  - Temps des outils : compté tel quel.
+  - Contrôle sur le log du tour 1 sans MTP : le rapport entre temps équivalent et temps réel reste entre 0,996 et 1,011.
+  - Smoke test sur cliffy : 301 s réelles valent 528 s équivalentes, et l'agent est bien coupé à 8 min.
+
+## Résultats par tour
+
+| Tour | Serveur | Limite | OK | Coupés à la limite | Coupés sur la limite de tokens de sortie | Tokens générés (médiane) | Appels d'outils (médiane) |
+|---|---|---|---|---|---|---|---|
+| r1 | sans MTP | 60 min | 7/16 | 3 | 2 | 96k | 124 |
+| r2 | MTP | 120 min éq. | 13/16 | 1 (anko-default) | 1 | 90k | 126 |
+| r3 | MTP | 120 min éq. | 8/16 | 1 (boa) | 1 (awilix, sans patch) | 93k | 127 |
+| *native128or (rappel)* | *sans MTP* | *60 min* | *15/42 essais* | *18/42* | *11/42* | *105k* | *130* |
+
+- **Sur 3 tours, 28 essais sur 48 réussissent.** 15 des 16 tâches sont livrées au moins une fois ; seule anko-default ne l'est jamais (0/3).
+- **L'écart entre r1 (7/16) et r2 (13/16) est du hasard.** r3, avec le même serveur MTP que r2, fait 8/16. Le MTP ne change pas le comportement de l'agent : les tokens générés et les appels d'outils sont semblables dans les trois tours.
+- **Durée des essais en MTP** : ils finissent seuls, en général entre 24 et 58 min équivalentes, soit 13 à 32 min réelles. Six essais dépassent 60 min :
+  - adaptix 81 min (OK), boa 71 min (OK), actionlint 73 min (OK) ;
+  - adaptix 74 min (KO), anko-default 72 min (KO), clack 74 min (KO).
+
+  Deux autres sont coupés à 120 min (anko-default en r2, boa en r3).
+
+## Nombre d'essais réussis selon la durée (3 tours)
+
+| t (min) | 10 | 20 | 30 | 45 | 60 | 75 | 90 | 105 | 120 |
+|---|---|---|---|---|---|---|---|---|---|
+| OK | 0/48 | 6/48 | 18/48 | 26/48 | 28/48 | 21/32 | 21/32 | 21/32 | 21/32 |
+| p(t) / p(60) | 0,00 | 0,21 | 0,64 | 0,93 | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 |
+
+À partir de 75 min, seuls les 32 essais MTP entrent en compte.
+
+- **Aucun gain au-delà de 60 min.** Les 21 réussites MTP passaient toutes les tests à 60 min équivalentes. Les essais qui continuent au-delà relisent et vérifient, ou s'enlisent.
+- **Aucune régression** : aucun essai n'est OK à une échéance puis KO à une échéance plus tardive.
+- **Entre 30 et 45 min, on récupère 8 réussites ; entre 45 et 60, seulement 2.**
+
+## Nombre de tâches livrées attendu (sur 16)
+
+Calcul pour une limite t par essai : nombre d'essais = budget ÷ coût moyen d'un essai qui échoue. Le coût réel tient compte des essais qui s'arrêtent seuls avant la limite.
+
+| t (min) | 20 | 30 | 45 | 60 | 75 | 90 | 120 |
+|---|---|---|---|---|---|---|---|
+| Coût réel d'un essai qui échoue (min) | 20 | 29 | 38 | 44 | 49 | 52 | 57 |
+
+| Historique, budget | 20 | 30 | 45 | 60 | 75 | 90 | 120 |
+|---|---|---|---|---|---|---|---|
+| native128or, 240 min | 12,38 | 15,23 | **15,53** | 15,47 | 15,30 | 15,21 | 15,02 |
+| native128or, 120 min | 8,68 | 13,15 | **14,01** | 13,88 | 13,50 | 13,30 | 12,91 |
+| toutes variantes native128, 240 min | 11,05 | 14,09 | **14,47** | 14,36 | 14,13 | 14,00 | 13,75 |
+| aucun, 240 min | 11,86 | 14,78 | **15,12** | 15,03 | 14,83 | 14,72 | 14,50 |
+
+Si l'on comptait chaque essai à t plein au lieu de son coût réel, l'optimum serait aussi 45 min. L'écart se creuse alors au-delà : 15,29 à 45 min contre 12,73 à 120 min (historique native128or, budget 240 min).
+
+**Robustesse (rééchantillonnage des tâches), historique native128or, budget 240 min**
+
+- Durée qui sort en tête : 45 min dans 58 % des tirages, 60 min dans 26 %, 30 min dans 10 %, 75 min dans 5 %.
+- P(45 min perd plus d'une tâche) = 0 %. Avec un budget de 120 min : 1 %.
+- La règle d'arrêt (seuil à 10 %) ne demande donc pas de tour 4.
+
+## Évolution de la conclusion
+
+Après r1 et r2, l'optimum provisoire était 60 min, devant 45 et 75 min, à moins de 0,05 tâche d'écart. r3 ajoute peu de réussites tardives et des échecs longs (adaptix, anko-default, clack à 72-74 min, boa coupé à 120). Le choix passe donc à 45 min. La forme du résultat ne change pas : un plateau entre 45 et 60 min.
+
+## Notes
+
+- **Évaluation à refaire** : la sauvegarde d'adaptix à 20 min en r3 avait d'abord reçu le verdict ERROR, car même le code de départ ne passait pas les tests (incident d'infrastructure). Réévaluée le 04/12, elle donne KO.
+- **awilix en r3** : l'agent atteint la limite de tokens de sortie après 83k tokens générés et 13 appels d'outils, sans produire de patch (`agent_error`). C'est un échec de l'agent, déjà vu 11 fois sur 42 dans native128or.
+
+## Fichiers
+
+- Données : `runs/native128or-pt-r{1,2,3}/attempts.jsonl` et `snapshots.jsonl`.
+- Scripts :
+  - `scripts/ptime_verify.py` : évaluation des sauvegardes ;
+  - `scripts/analyse_ptime.py` : analyse ;
+  - `scripts/ptime-mtp-rounds.sh` : enchaînement des tours.
+- Code :
+  - `orh/eqclock.py` et `orh/eqclock_ref.json` : horloge équivalente ;
+  - `orh/agent.py` (`EqSnapshotter`) : sauvegardes et coupure en temps équivalent.
+- Configurations : `chain.qwen-native128-outrec-ptime.yaml` (r1), `chain.qwen-native128-outrec-ptime-mtp.yaml` (r2 et r3).
+- Journal : `logs/ptime-rounds.log`.

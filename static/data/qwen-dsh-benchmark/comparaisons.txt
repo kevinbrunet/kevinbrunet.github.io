@@ -1,0 +1,58 @@
+Source : harness-qwen-local/01-synthese.md, lignes 5 à 60.
+
+## 1. Résultats sur les 20 tâches DeepSWE (4 essais indépendants d'1 h)
+
+| Configuration | Livrées /20 | Au 1er essai |
+|---|---|---|
+| task-loop, variante « premier worker » (taskloopfirst) | **16** | 7 |
+| Qwen Code 128k, KV q4 | **16** | 12 |
+| dsh natif + reprise après coupure (native128or) | 15 | **13** |
+| task-loop premier worker, KV q4 | 15 | 6 |
+| Qwen Code 128k | 13 | 9 |
+| dsh natif, KV q4 | 13 | 9 |
+| Cairn, KV q4 (cairn128evq4) | 14 | 9 |
+| Cairn (cairn128ev) | 12 | 7 |
+| dsh natif 128k | 12 | 8 |
+| dsh natif + prompt système de Qwen Code | 12 | 7 |
+| Flash-Next (MoE local), dsh natif 64k | 11 | 7 |
+| Qwen 27B, dsh natif 64k | 10 | 4 |
+| Cairn, dernière version sans plannerTime (cairn128st) | 11 | 6 |
+| Cairn, dernière version avec plannerTime (cairn128pt) | 10 | 6 |
+
+Toutes les tâches ont été livrées au moins une fois par une configuration. La plus dure, `arktype-json-schema-refs-dependencies`, ne l'a été qu'une fois sur 14 campagnes (plus une fois sur les essais reasoning-tree).
+
+Écart q4 / q8 du cache KV, analyse définitive (`scripts/analyse_q4q8.py`, 4 harnais, 80 paires (harnais, tâche)) : **pas de différence significative**.
+- Réussite au 1er essai : q8 seul 11, q4 seul 16, McNemar stratifié p = 0,44.
+- Livraison : 7 contre 12, p = 0,36.
+- Score partiel : +0,02, Wilcoxon p = 0,47.
+
+Le q4 libère du contexte sans coût mesurable.
+
+Versions de Cairn (ev, st, pt, evq4) : entre 10 et 14 livrées, **aucun écart significatif** (par paires, p ≥ 0,62). L'option plannerTime n'a aucun effet (st contre pt : une seule tâche diffère sur 20). cairn128evq4 livre anko-default et cliffy, qu'aucune autre version de Cairn n'avait livrées, mais perd awilix.
+
+### Significativité des comparaisons
+
+Pour chaque paire, sur les 20 tâches : nombre de tâches livrées par A seul / par B seul, et p du test de McNemar exact. Le calcul est reproductible avec `code/benchmark/scripts/analysis/significativite.py`.
+
+| A contre B | Livrées : A seul / B seul | p | Au 1er essai : A seul / B seul | p |
+|---|---|---|---|---|
+| 27B natif 64k contre Flash-Next natif 64k | 2 / 3 | 1 | 1 / 4 | 0,375 |
+| 27B natif 64k contre 27B code mode | 4 / 0 | 0,125 | 4 / 1 | 0,375 |
+| Flash-Next natif contre Flash-Next code mode | 2 / 0 | 0,5 | 4 / 2 | 0,69 |
+| Qwen Code 128k contre 27B code mode 64k | 7 / 0 | **0,016** | 8 / 0 | **0,008** |
+| dsh natif 128k contre dsh natif 64k | 4 / 2 | 0,69 | 6 / 2 | 0,29 |
+| dsh 128k + prompt Qwen Code contre dsh 128k | 1 / 1 | 1 | 3 / 4 | 1 |
+| dsh 128k + reprise après coupure contre dsh 128k | 4 / 1 | 0,375 | 7 / 2 | 0,18 |
+| dsh 128k q4 contre dsh 128k q8 | 2 / 1 | 1 | 4 / 3 | 1 |
+| Qwen Code 128k q8 contre dsh 128k | 2 / 1 | 1 | 3 / 2 | 1 |
+| Qwen Code 128k q4 contre dsh 128k | 4 / 0 | 0,125 | 5 / 1 | 0,22 |
+| Qwen Code q4 contre Qwen Code q8 | 4 / 1 | 0,375 | 5 / 2 | 0,45 |
+| task-loop premier worker contre dsh 128k | 4 / 0 | 0,125 | 5 / 6 | 1 |
+| task-loop premier worker contre dsh 128k + reprise | 1 / 0 | 1 | 1 / 7 | 0,07 |
+| Cairn ev contre dsh 128k | 2 / 2 | 1 | 3 / 4 | 1 |
+| Cairn ev contre dsh 128k + reprise | 1 / 4 | 0,375 | 1 / 7 | 0,07 |
+| Cairn st contre Cairn pt | 1 / 0 | 1 | 3 / 3 | 1 |
+
+Lecture :
+- **Une seule comparaison descend sous 0,05** : Qwen Code 128k contre le code mode de dsh à 64k. Elle mêle deux changements, harnais et contexte. Avec 16 comparaisons, le seuil de Bonferroni est 0,003, qu'aucune n'atteint.
+- La reprise après coupure, le passage à 128k, task-loop et Cairn sont des **tendances** : aucun de ces écarts n'est significatif à 20 tâches.

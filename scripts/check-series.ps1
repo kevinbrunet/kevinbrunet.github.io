@@ -64,7 +64,7 @@ Assert-Check ($frFiles.Count -eq $ExpectedCount -and $enFiles.Count -eq $Expecte
 if ($SourceDirectory) {
     $sourceFiles = @(Get-ChildItem -LiteralPath $SourceDirectory -File -Filter '*.md' | Where-Object {
         $text = Read-Utf8 $_.FullName
-        $text -match ('Article \d+/' + $ExpectedCount + '\b')
+        $text -match ('(?:Article \d+/|· \d+/)' + $ExpectedCount + '\b')
     } | Sort-Object Name)
     Assert-Check (($sourceFiles.Name -join '|') -eq ($frFiles.Name -join '|')) 'Source episode inventory differs'
 }

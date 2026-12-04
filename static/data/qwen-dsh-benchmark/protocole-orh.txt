@@ -1,0 +1,40 @@
+Source : code/benchmark/README.md, extraits sur les essais, le vérifieur et les limites.
+
+# orh — routage piloté par l'oracle, sur DeepSeek Harness
+
+Implémentation de la série d'articles [« L'oracle »](https://github.com/kevinbrunet/kevinbrunet.github.io/tree/main/content/articles/l-oracle)
+avec **DeepSeek Harness (dsh)** comme agent et **DeepSWE v1.1** (113 tâches, 5 langages) comme banc d'essai.
+
+```text
+Tâche DeepSWE ──► étage 1 : GLM-5.3 Flash (≤ 4 essais) ──► étage 2 : GPT-5.6 Luna (≤ 4) ──► étage 3 : GLM-5.2 (≤ 4) ──► humain
+                      │  chaque essai : dsh dans l'image de la tâche, sans réseau
+                      ▼
+                 oracle = vérifieur DeepSWE dans un conteneur vierge (tests cachés)
+                 OK → livrer   KO → essai suivant (indépendant)   ERROR → humain
+```
+
+## Correspondance article → code
+
+| Article | Exigence | Où |
+|---|---|---|
+| 1 | Boucle produire → vérifier → recommencer, arrêt au premier succès | `orh/router.py` `route_task` |
+| 1 | Essais indépendants, comme les mesures de l'article et les rollouts DeepSWE (`feedback: none`, par défaut). Option expérimentale hors article : transmettre les diagnostics à l'essai suivant (`feedback: diagnostics`) | `chain.yaml`, `oracle.feedback_block` |
+| 2 | Chaîne GLM Flash → Luna → GLM-5.2, modèle économique d'abord | `chain.yaml` `stages` |
+| 2 | Complémentarité sur le résidu, rejeu des ordres, coûts | `python -m orh measure` puis `report` (`orh/analyze.py`) |
+| 3 | Plafond β par proposition, borne additive `Σβ ≤ r` → escalade humaine | `oracle.beta_max`, `risk_tolerance` |
+| 3 | Toucher aux tests ≠ triche : signal enregistré, non bloquant | `oracle.suspicion_flags` |
+| 3 | Tâches critiques → humain dès le départ | `critical_tasks` |
+| 4 §3 | Découpage dev/val/test **par dépôt** | `python -m orh split` → `splits.json` |
+| 4 §4 | Trois issues OK / KO / vérification impossible ; une panne ≠ verdict | `orh/oracle.py` (sentinelle −1, timeout, et comparaison à la base vierge quand aucun test ne tourne) |
+| 4 §4 | Contrôles protégés : l'agent ne voit jamais les tests cachés | vérifieur construit depuis `tests/Dockerfile`, conteneur séparé |
+| 4 §4 | Qualifier l'oracle sur des propositions connues | `python -m orh oracle-check` (référence ⇒ OK, vide ⇒ KO) |
+| 4 §6 | Wilson, `n_min`, `k_max` | `orh/stats.py` |
+| 4 §7 | Dossier : politique figée + versions | `runs/<run>/chain.snapshot.json`, `attempts.jsonl`, `tasks.jsonl`, `report.md` |
+
+## Limites connues
+
+- `oracle-check` n'utilise que des incorrectes *triviales* (patch vide) : cela vérifie l'oracle, cela ne mesure pas β.
+  Pour β il faut des propositions incorrectes plausibles qualifiées indépendamment (article 4 §6 : 598 pour β ≤ 0,5 % à 95 %).
+- `feedback: diagnostics` (option expérimentale, hors article) transmet des noms et messages de tests **cachés** : l'article 1 l'évoque comme piste, mais ses mesures portent sur des essais indépendants ; les résultats ne sont alors plus comparables.
+- Le harness commite lui-même ce que l'agent a laissé dans `/app` (hors caches de build), puis applique le hook `[[verifier.collect]]` de la tâche.
+- Une tentative dure au plus 1 h (`agent_timeout_sec: 3600` ; DeepSWE : 10 800 s). Ce qui a été modifié avant l’expiration est quand même commité puis jugé. Le vérifieur a son propre délai (`verifier_timeout_sec`) : un vérifieur bloqué = « vérification impossible ».

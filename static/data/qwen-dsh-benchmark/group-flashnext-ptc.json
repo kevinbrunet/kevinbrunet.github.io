@@ -1,0 +1,45 @@
+[
+  {
+    "task": "abs-module-cache-flags",
+    "repo": "https://github.com/abs-lang/abs",
+    "language": "go",
+    "attempts": 1,
+    "delivered_attempt": 1,
+    "outcome": "delivered",
+    "duration_sec": 3641.1
+  },
+  {
+    "task": "abs-stepped-slices",
+    "repo": "https://github.com/abs-lang/abs",
+    "language": "go",
+    "attempts": 3,
+    "delivered_attempt": 3,
+    "outcome": "delivered",
+    "duration_sec": 8561.8
+  },
+  {
+    "task": "actionlint-action-pinning-lint",
+    "repo": "https://github.com/rhysd/actionlint",
+    "language": "go",
+    "attempts": 2,
+    "delivered_attempt": 2,
+    "outcome": "delivered",
+    "duration_sec": 7267.0
+  },
+  {
+    "task": "adaptix-name-mapping-aliases",
+    "repo": "https://github.com/reagento/adaptix",
+    "language": "python",
+    "attempts": 4,
+    "outcome": "human_after_exhaustion",
+    "duration_sec": 14454.3
+  },
+  {
+    "task": "aiomonitor-task-snapshots-diff",
+    "repo": "https://github.com/aio-libs/aiomonitor",
+    "language": "python",
+    "attempts": 4,
+    "outcome": "human_after_exhaustion",
+    "duration_sec": 8942.1
+  }
+]

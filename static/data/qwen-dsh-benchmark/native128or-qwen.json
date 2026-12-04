@@ -1,0 +1,177 @@
+[
+  {
+    "task": "abs-module-cache-flags",
+    "repo": "https://github.com/abs-lang/abs",
+    "language": "go",
+    "attempts": 1,
+    "delivered_attempt": 1,
+    "outcome": "delivered",
+    "duration_sec": 2158.6
+  },
+  {
+    "task": "abs-stepped-slices",
+    "repo": "https://github.com/abs-lang/abs",
+    "language": "go",
+    "attempts": 1,
+    "delivered_attempt": 1,
+    "outcome": "delivered",
+    "duration_sec": 1833.2
+  },
+  {
+    "task": "actionlint-action-pinning-lint",
+    "repo": "https://github.com/rhysd/actionlint",
+    "language": "go",
+    "attempts": 1,
+    "delivered_attempt": 1,
+    "outcome": "delivered",
+    "duration_sec": 2818.9
+  },
+  {
+    "task": "adaptix-name-mapping-aliases",
+    "repo": "https://github.com/reagento/adaptix",
+    "language": "python",
+    "attempts": 1,
+    "delivered_attempt": 1,
+    "outcome": "delivered",
+    "duration_sec": 2902.0
+  },
+  {
+    "task": "aiomonitor-task-snapshots-diff",
+    "repo": "https://github.com/aio-libs/aiomonitor",
+    "language": "python",
+    "attempts": 4,
+    "delivered_attempt": 4,
+    "outcome": "delivered",
+    "duration_sec": 5174.3
+  },
+  {
+    "task": "anko-default-function-arguments",
+    "repo": "https://github.com/mattn/anko",
+    "language": "go",
+    "attempts": 1,
+    "delivered_attempt": 1,
+    "outcome": "delivered",
+    "duration_sec": 3620.0
+  },
+  {
+    "task": "anko-typed-variable-bindings",
+    "repo": "https://github.com/mattn/anko",
+    "language": "go",
+    "attempts": 1,
+    "delivered_attempt": 1,
+    "outcome": "delivered",
+    "duration_sec": 1876.4
+  },
+  {
+    "task": "arcane-drift-detection-baselines",
+    "repo": "https://github.com/getarcaneapp/arcane.git",
+    "language": "go",
+    "attempts": 1,
+    "delivered_attempt": 1,
+    "outcome": "delivered",
+    "duration_sec": 2102.5
+  },
+  {
+    "task": "arktype-json-schema-refs-dependencies",
+    "repo": "https://github.com/arktypeio/arktype",
+    "language": "typescript",
+    "attempts": 4,
+    "outcome": "human_after_exhaustion",
+    "duration_sec": 13711.7
+  },
+  {
+    "task": "awilix-async-container-initialization",
+    "repo": "https://github.com/jeffijoe/awilix",
+    "language": "typescript",
+    "attempts": 1,
+    "delivered_attempt": 1,
+    "outcome": "delivered",
+    "duration_sec": 2190.0
+  },
+  {
+    "task": "bandit-incremental-cache-control",
+    "repo": "https://github.com/PyCQA/bandit.git",
+    "language": "python",
+    "attempts": 1,
+    "delivered_attempt": 1,
+    "outcome": "delivered",
+    "duration_sec": 3640.7
+  },
+  {
+    "task": "bandit-interprocedural-taint-checks",
+    "repo": "https://github.com/PyCQA/bandit.git",
+    "language": "python",
+    "attempts": 1,
+    "delivered_attempt": 1,
+    "outcome": "delivered",
+    "duration_sec": 3270.6
+  },
+  {
+    "task": "bandit-structured-nosec-directives",
+    "repo": "https://github.com/PyCQA/bandit.git",
+    "language": "python",
+    "attempts": 4,
+    "outcome": "human_after_exhaustion",
+    "duration_sec": 13497.3
+  },
+  {
+    "task": "boa-hierarchical-evaluation-cancellation",
+    "repo": "https://github.com/boa-dev/boa",
+    "language": "rust",
+    "attempts": 4,
+    "outcome": "human_after_exhaustion",
+    "duration_sec": 14814.3
+  },
+  {
+    "task": "cattrs-partial-structuring-recovery",
+    "repo": "https://github.com/python-attrs/cattrs",
+    "language": "python",
+    "attempts": 1,
+    "delivered_attempt": 1,
+    "outcome": "delivered",
+    "duration_sec": 2683.9
+  },
+  {
+    "task": "clack-async-autocomplete-options",
+    "repo": "https://github.com/bombshell-dev/clack",
+    "language": "typescript",
+    "attempts": 4,
+    "delivered_attempt": 4,
+    "outcome": "delivered",
+    "duration_sec": 14469.3
+  },
+  {
+    "task": "claude-code-by-agents-recursive-delegation",
+    "repo": "https://github.com/baryhuang/claude-code-by-agents",
+    "language": "typescript",
+    "attempts": 1,
+    "delivered_attempt": 1,
+    "outcome": "delivered",
+    "duration_sec": 3616.2
+  },
+  {
+    "task": "cliffy-config-file-parsing",
+    "repo": "https://github.com/c4spar/cliffy",
+    "language": "typescript",
+    "attempts": 1,
+    "delivered_attempt": 1,
+    "outcome": "delivered",
+    "duration_sec": 2414.5
+  },
+  {
+    "task": "csstree-shorthand-expansion-compression",
+    "repo": "https://github.com/csstree/csstree",
+    "language": "javascript",
+    "attempts": 4,
+    "outcome": "human_after_exhaustion",
+    "duration_sec": 12260.4
+  },
+  {
+    "task": "dasel-html-document-format",
+    "repo": "https://github.com/TomWright/dasel",
+    "language": "go",
+    "attempts": 4,
+    "outcome": "human_after_exhaustion",
+    "duration_sec": 10056.6
+  }
+]

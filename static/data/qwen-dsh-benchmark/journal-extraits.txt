@@ -1,0 +1,176 @@
+Journal du benchmark Qwen local — extraits documentaires
+Source : harness-qwen-local/journal.md. Export du 4 décembre 2026.
+Les numéros indiquent les lignes du document source.
+
+Lignes 261 à 311
+### Bloc 4, 27B (tâches 16-20 ; terminé le 18/10 à 22 h 21) et cumul 27B sur 20 tâches
+
+| tâche | 27B natif | 27B ptc |
+|---|---|---|
+| clack | KO (4) | KO (4) |
+| claude-code-by-agents | OK (3) | OK (2) |
+| csstree | OK (1) | KO (4), 4 coupures max-tokens |
+| cliffy | KO (4) | KO (4) |
+| dasel | KO (4) | KO (4) |
+
+- **Cumul 27B sur 20 tâches :** natif 10/20 (Wilson [30 ; 70]) contre ptc 6/20 ([15 ; 52]).
+  - 4 tâches réussies seulement en natif (awilix, bandit incremental, bandit taint, csstree), 0 seulement en ptc.
+  - Écart +20 pts, IC de Newcombe [+2 ; +35] ; **McNemar exact p = 0,125**.
+  - Le critère retenu (McNemar exact, cf. réflexion du 18/10 sur Newcombe trop optimiste avec 4 contre 0) dit **non significatif**. Newcombe exclut 0 de justesse : tendance défavorable au code mode pour le 27B, non démontrée.
+- **Autres chiffres :** réussite au 1ᵉʳ essai 4 contre 1 ; essais 58 contre 68 ; tokens 165 M contre 142 M (−14 %) ; sortie 3,74 M contre 4,37 M (+17 %) ; patchs vides 19 contre 24 ; coupures max-tokens 16 contre 22.
+- Flash-Next sur le bloc 4 : en cours (fin estimée le 19/10 vers 8-9 h).
+
+### Rapport final du code mode : 20 tâches, 2 modèles (terminé le 19/10 à 12 h 26)
+
+Bloc 4 de Flash-Next : clack KO (4) contre KO (4) en natif ; claude-code-by-agents OK (1) contre OK (2) ; cliffy **KO (4) contre OK (1)** ; csstree KO (4) contre KO (4) ; dasel OK (2) contre OK (1).
+
+| | 27B natif | 27B ptc | FN natif | FN ptc |
+|---|---|---|---|---|
+| tâches livrées (Wilson 95 %) | 10/20 [30 ; 70] | 6/20 [15 ; 52] | 11/20 [34 ; 74] | 9/20 [26 ; 66] |
+| livrées au 1ᵉʳ essai | 4 | 1 | 7 | 5 |
+| essais | 58 | 68 | 51 | 58 |
+| tokens totaux | 165 M | 142 M (−14 %) | 74 M | 81 M (+9 %) |
+| tokens de sortie | 3,74 M | 4,37 M (+17 %) | 2,48 M | 2,98 M (+20 %) |
+| patchs vides | 19 | 24 | 17 | 19 |
+| coupures max-tokens | 16 | 22 | 9 | 10 |
+
+**Comparaisons appariées** (`scripts/analysis/paired.py` ; critère de décision fixé à l'avance : McNemar exact ; Newcombe pour l'ampleur) :
+
+| comparaison | réussies par le 1ᵉʳ seul / par le 2ᵉ seul | écart [IC 95 % Newcombe] | McNemar p |
+|---|---|---|---|
+| 27B natif vs ptc | 4 / 0 (awilix, bandit ×2, csstree) | +20 pts [+2 ; +35] | 0,125 |
+| FN natif vs ptc | 2 / 0 (cattrs, cliffy) | +10 pts [−3 ; +22] | 0,5 |
+| 27B vs FN, natif | 2 / 3 | −5 pts [−25 ; +15] | 1 |
+| 27B vs FN, ptc | 1 / 4 | −15 pts [−34 ; +6] | 0,375 |
+
+**Programmes `run_code` :**
+- 27B : 4 316 programmes, 1,41 appel d'outil par programme, 29 % avec au moins 2 appels, 13 % avec `Promise.all` ;
+- Flash-Next : 2 751 programmes, 1,25 appel par programme, 19 % avec au moins 2 appels, 0 % avec `Promise.all`.
+
+**Conclusions :**
+1. **Le code mode ne fait gagner aucune tâche.** Sur 40 couples tâche × modèle, il n'en réussit aucune que le natif rate, et il en perd 6 (4 pour le 27B, 2 pour Flash-Next). Le sens est cohérent pour les deux modèles, mais aucun écart n'est significatif seul (p = 0,125 et 0,5).
+   - En regroupant les deux modèles, on a 6 contre 0, ce qui donnerait p ≈ 0,03. **Ce regroupement n'était pas prévu à l'avance** et les 2 modèles partagent les tâches : c'est une piste à confirmer, pas un résultat.
+2. **Le mécanisme de perte est la sortie trop longue.**
+   - Le code mode produit 17 à 20 % de tokens de sortie en plus. Les coupures max-tokens montent de 16 à 22 pour le 27B, avec plus de patchs vides.
+   - Les programmes restent à un seul appel dans 70 à 78 % des cas : le regroupement d'appels, censé rentabiliser le code mode, n'apparaît que dans 19 à 29 % des programmes.
+3. **Coût :** le 27B économise 14 % de tokens, surtout parce que ses essais KO s'arrêtent plus tôt sur des coupures. Flash-Next en consomme 9 % de plus. Il n'y a donc pas de gain de coût net à réussite égale.
+
+Lignes 768 à 807
+- **Test de chargement** (RTX 5090, 32,6 Go ; poids 25,9 Go) :
+  - 262144 avec cache q8_0 : **échec** (`create_context`) ;
+  - 262144 avec cache **q4_0** : chargé, 31,6 Go de VRAM.
+
+  Retenu : 256k, cache q4_0. C'est un **écart à la fiche** (cache moins précis). Le 196608 en q8_0 n'a pas été testé.
+- **Mise en œuvre :**
+  - `scripts/serve.sh` : `SERVE_KV`, `SERVE_SAMPLING` ;
+  - configs `chain.qwen-nominal-dsh.yaml` et `chain.qwen-nominal-qwencode.yaml` (fenêtre 262144, max_tokens 32768, 1 tâche à la fois) ;
+  - essais de contrôle `scripts/nominal-smoke.sh` : 2 essais par harnais sur boa, runs `smoke-nominal-dsh` et `smoke-nominal-qwencode`.
+- **Débit mesuré** (télémétrie de Qwen Code, sortie divisée par la durée de l'appel complet, lecture du prompt comprise) :
+
+  | Historique | 128k, cache q8 (2 600 appels) | 256k, cache q4 (145 appels) |
+  |---|---|---|
+  | 0-64k | 48 tok/s | 47 tok/s |
+  | 64-96k | 44 tok/s | 45 tok/s |
+  | 96-128k | 43 tok/s | 41 tok/s |
+  | 128-160k | — | 39 tok/s |
+  | 160-192k | — | 36 tok/s |
+  | 192-224k | — | 34 tok/s |
+
+  - **Le cache q4 ne ralentit pas :** à historique égal, la vitesse est la même qu'en q8.
+  - **Plus l'historique s'allonge, plus c'est lent :** −30 % à 200k. Avec 256k, les historiques dépassent maintenant 128k.
+  - **Relire tout l'historique coûte cher quand le cache ne peut pas resservir :** ~1 800 tok/s à 134k, soit 75 s.
+  - **Durée de campagne :** un seul agent à la fois au lieu de 2 à 64k, d'où ~40-50 h par harnais sur 20 tâches.
+- **Ce que représente le cache q4 :**
+  - Il ne s'applique qu'au cache KV ; les poids restent en Q6_K_XL.
+  - **Architecture `qwen35` hybride** (métadonnées du GGUF, `full_attention_interval = 4`) : seules 16 couches sur 64 font de l'attention complète avec cache KV. Les autres font de l'attention linéaire, avec un état de taille fixe que ce réglage ne touche pas.
+  - **Taille du cache :** 16 × 4 têtes KV × 256 × 2 = 32 768 valeurs par token.
+
+    | Format | Bits par valeur | 256k |
+    |---|---|---|
+    | f16 | 16 | 17 Go |
+    | q8_0 | 8,5 | 9,1 Go |
+    | q4_0 | 4,5 | 4,8 Go |
+
+    Avec 25,9 Go de poids, le q8_0 ne tient pas à 256k. Le calcul colle avec la mesure : 30,7 Go de VRAM à 128k en q8.
+  - **Ce qu'on sait de la qualité (sources faibles) :**
+    - q8_0 : quasi sans perte, moins de 0,1 % de perplexité ([techplained](https://www.techplained.com/kv-cache-quantization)) ;
+    - q4_0 : dégradations nettes sur les modèles à attention complète ([forum HF](https://huggingface.co/togethercomputer/Llama-2-7B-32K-Instruct/discussions/7)) ; un guide le dit « quasi sans perte » sur les Qwen 3.5 hybrides ([bestllmfor](https://bestllmfor.com/guide/kv-cache-quantification-vram/)), sans benchmark ;
+    - la perplexité peut masquer des changements dans les tokens choisis ([dev.to](https://dev.to/breachprotocol/quantizing-v4-flashs-kv-cache-in-llamacpp-changes-which-tokens-it-picks-38np)) ;
+
+Lignes 975 à 989
+- 19/10 23 h 44 : qwencode128-qwen : abs-module-cache-flags **livrée au 1ᵉʳ essai** (43 min, 20/20 tests cibles, 2 compressions, 120 tours, patch de 41 Ko), avec 7,1 M tokens réels contre ~4,3 M pour dsh natif (livrée aussi au 1ᵉʳ essai). Correction du diagnostic de 22 h 05 : quand l'essai se termine, l'usage du `result` du flux est égal à la télémétrie (115,7k de sortie des deux côtés). Ce qui manquait les résumés, c'était seulement la somme par message utilisée en repli quand l'essai est coupé à 1 h sans `result`. Le constat de sous-estimation vaut donc pour les essais coupés par la limite de temps, pas pour tous.
+- 20/10 00 h 44 : qwencode128-qwen 3/3 livrées, chacune au 1ᵉʳ essai (43, 57 et 52 min ; 2 compressions par essai ; 7,1 à 9,0 M tokens par essai). dsh natif à 64k les avait livrées aux essais 1, 2 et 2. Sur ces 3 tâches, Qwen Code à 128k fait au moins aussi bien que dsh à 64k, mais consomme environ 2× plus de tokens par essai (cache surtout) et frôle la limite d'1 h. Il manque encore la référence dsh natif à 128k pour séparer l'effet du harnais de celui du contexte.
+- 20/10 06 h 45 : **27B terminé avec Qwen Code à 128k** (8 h 00, 9 essais). Comparaison sur le bloc 1 (5 tâches) :
+
+| 27B, bloc 1 | dsh natif (64k) | Qwen Code 64k (arrêté) | Qwen Code 128k |
+|---|---|---|---|
+| livrées | 3/5 [Wilson 23 ; 88] | 0 sur 2 tâches entamées (7 essais KO) | **4/5 [38 ; 96]** |
+| essais avant livraison | 1, 2, 2 | — | 1, 1, 1, 2 (aiomonitor) |
+| essais au total / durée | 13 / 12,2 h | 7 / ~6 h | 9 / 8,0 h |
+| tokens réels (sortie) | 44,0 M (968k) | 0,6-3,2 M par essai | 81,7 M (1 231k) |
+| compressions / coupures max-tokens | compactages dsh / 2 | 7-11 par essai / 0 | 2-3 par essai / 0 |
+
+  - Appariement dsh natif contre Qwen Code 128k : 0 tâche réussie seulement par dsh, 1 seulement par Qwen Code (aiomonitor, que dsh avait ratée avec les deux modèles). Écart −20 pts [Newcombe −50 ; +14], McNemar exact p = 1. Ce n'est pas significatif sur 5 tâches.
+  - Qwen Code à 128k consomme ~1,9× plus de tokens au total (surtout de la relecture de cache, avec des contextes de 100k), mais avec moins d'essais (9 contre 13).
+  - Point de méthode : dsh a tourné à 64k et Qwen Code à 128k. Une partie du gain peut venir du contexte, pas du harnais. Il faudrait dsh natif à 128k sur ce bloc pour trancher.
+
+Lignes 1352 à 1352
+- 09/11 23 h 02 : variante « continuer après une réponse coupée, comme Qwen Code » préparée et mise en file. Qwen Code 0.25.0 (lu dans son code) : sur finish MAX_TOKENS, relance la requête avec maxOutputTokens relevé à ESCALATED_MAX_TOKENS = 64000 (borné à la place restante dans la fenêtre), puis au plus MAX_OUTPUT_RECOVERY_ATTEMPTS = 3 messages « Output token limit hit. Resume directly — no apology, no recap… Break remaining work into smaller pieces. » avec les 1200 derniers caractères du texte coupé. dsh : la réponse coupée termine le tour (turn/end max-tokens), donc l'essai en headless. Plugin ~/harness/cairn-dsh/plugins/output-recovery (5 tests) : sur agent/turn-stopping après une réponse coupée (chunk finish max-tokens), steer avec le message de Qwen Code + fin du texte, au plus 3 coupures de suite ; agent/request relève la limite des requêtes de reprise puis la rétablit (dsh reprend sinon la limite du dernier en-tête). Limite relevée à 22000 et non 64000 : le seuil de compactage de dsh vaut min(0,8 × fenêtre, fenêtre − maxTokens − 4096), 22000 est le plus haut qui le laisse à 104857 ; ainsi seule la reprise varie. Image dsh-runtime-or:0.2.0-rc.2, config chain.qwen-native128-outrec.yaml (prompt de dsh), run native128or-qwen, à comparer à native128-qwen. File scripts/queue128r.sh (remplace queue128q, tué par PID) : après native128qcp-qwen, puis native128q4, cairn.
+
+Lignes 1361 à 1361
+- 11/11 03 h 30 : **bug du plugin output-recovery vu en vrai** (native128or-qwen, aiomonitor essai 1, patch vide en 10 min) : la coupure est bien détectée, le message de reprise envoyé (steer), la limite relevée (réponse suivante 12 540 tokens, appels d'outils), mais le tour se termine juste après : dans dsh la fin max-tokens est « collante » pour tout le tour (agent.ts : turnEnds reste max-tokens), donc la boucle s'arrête dès qu'une étape finit sans message en attente. Correction : agent.followup() au lieu de steer() (nouveau tour, le runner headless attend que l'agent soit inactif). Test ajouté (coupure → appel d'outil → réponse) qui échoue avec steer et passe avec followup (6/6). Image corrigée dsh-runtime-or:0.2.0-rc.2b, config chain.qwen-native128-outrec2.yaml. La campagne en cours garde l'ancienne image (pas de changement d'image en cours de campagne sans accord) ; ses 4 premières tâches n'ont eu aucune coupure, donc le plugin n'y a joué aucun rôle.
+
+Lignes 1363 à 1365
+- 11/11 10 h 52 : **essai reporté (décision de l'utilisateur : « si c'est pas fou on attend »)** : reprise après coupure (message de Qwen Code + limite relevée) dans task-loop variante premier worker. Raison : dans task-loop les coupures ne font presque jamais perdre l'essai — taskloopfirst-qwen 9 essais coupés sur 42 (14 coupures / 6313 réponses, 0,2 %), 2 réussis, 1 seul patch vide ; taskloopfirstq4-qwen 14 sur 50 (25 / 7403, 0,3 %), 1 réussi, 0 patch vide — car task-loop relance déjà le worker coupé (nudge) et l'orchestrateur repart du rapport. Les essais coupés réussissent moins (7-22 % contre ~40 %), mais surtout parce que les coupures touchent les tâches dures. Gain attendu faible (seule la qualité de la suite peut changer, ~1 essai sur 5 concerné), noyé dans le bruit sur 20 tâches. À reprendre si native128or-qwen montre un gain net. Implémentation prévue alors : option de task-loop (message de reprise + limite relevée via agent/request), pas le plugin output-recovery sur les sous-agents (double relance avec le nudge de task-loop). Comparaison dsh natif 128k : 28 essais coupés sur 52 (28 / 4422 réponses, 0,6 %), 26 patch vide, 1 réussi (modifications déjà écrites avant la coupure).
+- 11/11 11 h 40 : native128or-qwen, arktype KO 4/4 (8, 18, 2, 0 sur 25). **Première reprise réelle avec l'image corrigée** (essai 4) : 1 coupure, message de reprise envoyé en nouveau tour, coupure à 41 min, reprise avec maxTokens 22000, 7 réponses de plus dans un 2e tour terminé « completed » à 45,5 min, patch évalué (au lieu d'un patch vide). Le mécanisme marche.
+- 11/11 12 h 17 : native128or-qwen, **awilix OK essai 1 grâce à une reprise** (1 coupure, 1 reprise, 2 tours, 36 min). Sans reprise (native128-qwen) : KO 4/4 dont 3 arrêts max-tokens ; prompt Qwen Code : KO 4/4, 4 arrêts. Première réussite attribuable au plugin.
+
+Lignes 1381 à 1389
+- 12/11 10 h 42 : **fin de native128or-qwen (dsh natif 128k q8 + reprise après coupure, comme Qwen Code) : 15/20 livrées, 13 dès l'essai 1**, médiane 47 min. Références q8 sans plugin : native128-qwen (prompt dsh) 12/20 (8), médiane 45 ; native128qcp-qwen (prompt Qwen Code) 12/20 (7), médiane 53. Autres : Qwen Code q8 13 (9), Qwen Code q4 16 (12), task-loop premier worker q8 16 (7), q4 15 (6).
+  - **Attribution finale (règle : livrée sur un essai où une coupure a été reprise, et mieux que les deux références sans plugin) :**
+    - **Gagnées grâce à la reprise : 2 tâches** — awilix (OK e1, 1 coupure reprise ; KO 4/4 dans les deux références) et clack (OK e4, 3 coupures reprises dans l'essai, 9-10 sur les 4 essais ; KO 4/4 dans les deux références).
+    - **Livrée plus tôt grâce à la reprise : 1 tâche** — claude-code-by-agents (OK e1 avec 3 coupures reprises ; e4 et e2 dans les références).
+    - **Chance (aucune coupure dans l'essai décisif) : 5 tâches** — anko-default (KO dans les deux références), adaptix (KO prompt dsh, OK e1 prompt QC), cattrs (e4 dans les deux), arcane et bandit-incremental (mieux que l'une des références seulement).
+    - **Pertes : 2 tâches** — boa (KO contre OK e1 dans les deux ; hasard, la seule coupure a été reprise) et aiomonitor (e4 contre e1 prompt dsh ; essais 1 et 3 perdus par le bug avant correction).
+    - Identiques : 10 tâches.
+  - **Essais avec reprise : 17**, dont 15 avec l'image corrigée : tous les 15 sont allés au bout avec un patch évalué (au lieu d'un patch vide), 3 livrés. Les 2 autres (aiomonitor e1 et e3) sont ceux du bug. Arrêts sur max-tokens avec l'image corrigée : 0 (contre 28/52 et 28/55 dans les références).
+  - Conclusion : la reprise supprime les essais perdus sur coupure ; sur 20 tâches elle apporte 2 tâches et 1 livraison plus précoce attribuables ; le reste de l'écart (+3 livraisons, +5 au 1er essai au total) mêle reprise et aléa. dsh + reprise rejoint Qwen Code q4 au 1er essai (13 contre 12) et dépasse Qwen Code q8 (15 contre 13 livrées).
+
+Lignes 1981 à 1989
+**cairn128evq4** (Cairn ev, KV q4) : **14/20 livrées, 9 au 1er essai**. C'est le meilleur résultat des versions de Cairn : ev 12/7, st 11/6, pt 10/6. Il livre **anko-default** et **cliffy**, qu'aucune version de Cairn n'avait livrées, mais perd awilix (livrée par ev, st et pt). Apparié à cairn128ev : 1er essai q8 seul 1, q4 seul 3 (p = 0,625) ; livraison q8 seul 2, q4 seul 4 (p = 0,688). **Pas de différence significative.**
+
+**Analyse q4/q8 définitive** (`scripts/analyse_q4q8.py`, 4 harnais appariés, 80 paires) :
+- 1er essai : q8 seul 11, q4 seul 16, p = 0,44 ;
+- livraison : q8 seul 7, q4 seul 12, p = 0,36 ;
+- score partiel : +0,023, p = 0,47.
+
+Les résultats sont les mêmes sans les 2 tâches de réglage (p = 0,56 et 0,36). **Le cache KV en q4 ne dégrade pas les résultats sur ces tâches.** On observe même une légère tendance favorable au q4, non significative, sans doute due au hasard des essais et au contexte libéré.
+
+
+Lignes 1998 à 2023
+## 24/11 — Planner seul, avec ou sans inventaire (20 tâches × 2)
+
+**Question** : pourquoi le Planner du reasoning-graph ne produit-il pas un arbre exploitable, alors que Modernize obtient un plan découpé du même Qwen ? Le Planner est aveugle : pas d'accès au dépôt, donc des tâches qui ne citent aucun fichier. Modernize lui donne une évaluation déterministe du code avant de planifier.
+
+**Première étape de la méthodologie (« inventaire »)**, calculée sans LLM avant le Planner (plugin `reasoning-graph`, `src/inventory/`) :
+1. lancement des tests existants, résultats notés (commande détectée : go, go.work, cargo, deno, pnpm/yarn/bun/npm, pytest, sous-projets) ;
+2. index de dépendances requêtable (tree-sitter en WebAssembly + SQLite : symboles, imports résolus, références) ;
+3. recherche des fichiers liés aux mots-clés de la demande ;
+4. résumé borné dans le prompt du Planner, plus 5 outils de requête (`code_search`, `code_file`, `code_symbol`, `code_deps`, `test_results`).
+
+**Protocole** : mode `planOnly` (aucun worker ne tourne, on mesure le plan seul), 20 tâches DeepSWE, Qwen 27B 128k local, ordre des variantes alterné. La recall des fichiers de la solution sert seulement de mesure, elle n'est jamais donnée au Planner.
+
+| | sans inventaire | avec inventaire |
+|---|---|---|
+| plans non vides | 18/20 | 17/20 |
+| tâches par plan | 3,8 | 4,1 |
+| fichiers cités dans les tâches | 4 | 162 |
+| fichiers de la solution cités | 2/75 | **53/75** |
+| durée du Planner | ~5 min | ~9 min |
+
+- Les 5 plans vides (2 sans, 3 avec) sont tous `Planner stopped: max-tokens` : le raisonnement de Qwen s'emballe avant le premier appel d'outil. Ce n'est pas lié à l'inventaire.
+- Dans les deux variantes, tous les plans sont des **chaînes linéaires** (chaque tâche dépend de la précédente). Le prompt actuel suffit à obtenir un découpage, pas un arbre avec des branches parallèles.
+- **Effet de l'inventaire** : les tâches désignent les bons fichiers (71 % des fichiers de la solution contre 3 %), avec chemins, symboles et commande de test dans le texte du worker. Le nombre de tâches ne change pas.
+- Données : `donnees/runs/planonly-qwen/` (plans extraits, inventaires, analyse). Code : `code/plugins/reasoning-graph/src/inventory/`, scripts `plan-only.py` et `plan-only-analyse.py`. Les grammaires tree-sitter (wasm) ne sont pas copiées, voir `tree-sitter/README.md`.
+
+**Suite** : borner le raisonnement du Planner (max-tokens) ; vérifier sur une campagne complète, avec workers, si des tâches mieux ciblées livrent plus ; voir comment obtenir des branches indépendantes plutôt qu'une chaîne.
