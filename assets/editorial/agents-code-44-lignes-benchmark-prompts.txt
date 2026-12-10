@@ -1,0 +1,18 @@
+Génération : outil image_gen intégré.
+Collection : ARCHITECTURE.
+Article solo : aucun label ni numéro.
+Métaphore : préserver les sorties récentes détaillées et masquer les anciennes.
+Hook FR : Quand le code coûte une minute, l’expertise fait la différence
+Hook EN : When code takes a minute, expertise makes the difference
+
+IMAGE MAÎTRESSE
+Use case: ads-marketing. Asset type: editorial blog and LinkedIn article cover, exact 1920x1080 pixels 16:9. Collection ARCHITECTURE. Create a master illustration WITHOUT ANY TEXT. Deep midnight navy #121C2B architectural blueprint background with subtle drafting grid, warm cream #F3EFE6 cutaway geometric forms, cobalt #2457F5 and one continuous coral #FF5A4E thread. Central metaphor: knowing which information to keep. On the right 55% of frame, a beautifully clear axonometric transparent architectural memory chamber holding layered sheets or tool-output cards. The freshest sheets at the front are sharply detailed with abstract geometric marks (NOT letters or pseudo-code), while old sheets farther back become sparse ghostlike outlines. One continuous coral thread travels through the chamber and through a precise small control gate, expressing a deliberate engineered choice rather than brute compression. This should feel like an intelligent technical editorial illustration, quiet, legible, textured screenprint, crisp angular drafting lines, elegant negative space. Left 45% mostly clear navy for later typography, lower left safe space for signature. No words, no letters, no numbers, no labels, no signature, no pseudo-text anywhere. No humanoid robot, glowing brain, lock, generic circuits, purple gradient, glossy 3D or watermark. Keep essential artwork inside 80px safe margins. Single editorial metaphor.
+
+COUVERTURE FR
+Use case: ads-marketing. Asset type: finished editorial blog cover, landscape 16:9, REQUIRED output resolution 1920 pixels wide by 1080 pixels tall. The supplied reference is the text-free master illustration. Preserve its architectural memory chamber, newest detailed cards fading into older ghost cards, continuous coral thread, navy blueprint grid, warm cream/cobalt/coral palette and screenprint texture. Integrate typography and illustration as one polished editorial composition; you may move the chamber to reserve the left 45% for typography. Make the hook large and highly readable, condensed sans serif, warm cream letters, one pivot word or phrase in cobalt if legible. Keep generous safe margins, signature small at bottom left. No top label, no collection name, no episode number because this is a standalone article. No other words than the exact text supplied. No faux code, no watermark. Preserve accents and punctuation. Render every word perfectly. Language French. Main hook EXACT, on these three lines:
+"Quand le code coûte
+une minute,
+l’expertise fait la différence"
+Signature EXACT: "KÉVIN BRUNET".
+
+COUVERTURE EN
