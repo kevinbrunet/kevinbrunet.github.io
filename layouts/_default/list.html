@@ -17,6 +17,14 @@
   </div>
 </header>
 
+{{ if $isArticles }}
+{{ $fr := eq site.Language.Lang "fr" }}
+<div class="filters" hidden>
+<input type="search" id="recherche" aria-label="{{ if $fr }}Rechercher{{ else }}Search{{ end }}" placeholder="{{ if $fr }}Titre, série, mot-clé…{{ else }}Title, series, keyword…{{ end }}">
+<select aria-label="{{ i18n "topics" }}"><option value="">{{ if $fr }}Tous les sujets{{ else }}All topics{{ end }}</option>{{ range site.Taxonomies.tags.Alphabetical }}<option value="{{ .Page.RelPermalink }}">{{ .Page.Title }}</option>{{ end }}</select>
+<button type="button" aria-pressed="false">{{ if $fr }}Vue compacte{{ else }}Compact view{{ end }}</button>
+<output aria-live="polite"></output>
+</div>{{ end }}
 <section class="index-list" aria-label="{{ .Title }}">
   {{ if or $isSeries $isTopics }}
     {{ $terms := sort .Data.Terms.Alphabetical "Page.Weight" "asc" }}

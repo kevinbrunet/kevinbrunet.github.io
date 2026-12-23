@@ -1,12 +1,12 @@
 {{ $page := .page }}
 {{ $rowIndex := .index }}
 {{ with $page }}
-<article class="article-row">
+<article class="article-row" data-topics="{{ range .GetTerms "tags" }}{{ .RelPermalink }} {{ end }}" data-summary="{{ .Description }}">
   <a href="{{ .RelPermalink }}" aria-label="{{ i18n "read_article" .Title }}">
     <div class="article-row__index" aria-hidden="true">{{ printf "%02d" $rowIndex }}</div>
     {{ with .Params.cover }}
       <figure class="article-row__illustration">
-        <img src="{{ . | relURL }}" alt="{{ i18n "article_illustration_alt" $page.Title }}" loading="lazy">
+        {{ partial "picture" (dict "page" $page "width" 440) }}
       </figure>
     {{ else }}
       <div class="article-row__illustration article-row__illustration--fallback" aria-hidden="true"><i></i><b></b><span></span></div>

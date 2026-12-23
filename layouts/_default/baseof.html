@@ -1,3 +1,5 @@
+{{ $fr := eq site.Language.Lang "fr" }}
+{{ $logo := (resources.Get "pictures/brand-maze-round-transparent.png").Resize "120x webp q90" }}
 <!doctype html>
 <html lang="{{ site.Language.LanguageCode }}">
 <head>
@@ -32,7 +34,7 @@
   <link rel="canonical" href="{{ .Permalink }}">
   {{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Language.LanguageCode }}" href="{{ .Permalink }}">{{ end }}
   <link rel="alternate" hreflang="x-default" href="{{ $defaultTranslation.Permalink }}">
-  <link rel="icon" href="{{ "/images/brand-maze-round-transparent.png" | relURL }}" type="image/png">
+  <link rel="icon" href="{{ $logo.RelPermalink }}" type="image/png">
   {{ with .OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .RelPermalink }}">{{ end }}
   {{ $style := resources.Get "css/main.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
@@ -46,31 +48,31 @@
   {{ $syntax := resources.Get "css/syntax.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $syntax.RelPermalink }}" integrity="{{ $syntax.Data.Integrity }}">
   {{ partial "seo/schema.html" . }}
+  {{ with resources.Get "css/v2.css" | minify | fingerprint }}<link href="{{ .RelPermalink }}" rel="stylesheet">{{ end }}
+  <script defer src="/js/v2.js"></script>
 </head>
 <body>
   <a class="skip" href="#contenu">{{ i18n "skip_content" }}</a>
   <header class="site-header">
     <a class="brand" href="{{ site.Home.RelPermalink }}" aria-label="{{ i18n "home_label" }}">
-      <span class="brand-mark" aria-hidden="true"><img src="{{ "/images/brand-maze-round-transparent.png" | relURL }}" alt=""></span><i></i><span>KÉVIN BRUNET</span>
+      <span class="brand-mark" aria-hidden="true"><img src="{{ $logo.RelPermalink }}" alt=""></span><i></i><span>KÉVIN BRUNET</span>
     </a>
     <div class="header-actions">
       <button class="menu-button" aria-expanded="false" aria-controls="navigation">{{ i18n "menu" }}</button>
       <nav id="navigation" aria-label="{{ i18n "main_navigation" }}">
-        <a class="{{ if or .IsHome (eq .Section "articles") }}active{{ end }}" href="{{ "articles" | relLangURL }}">{{ i18n "articles" }}</a>
+        <a class="{{ if eq .Section "articles" }}active{{ end }}" href="{{ "articles" | relLangURL }}">{{ i18n "articles" }}</a>
         <a class="{{ if eq .Data.Plural "series" }}active{{ end }}" href="{{ "series" | relLangURL }}">{{ i18n "series" }}</a>
+        {{ with site.GetPage "/laboratoire" }}<a class="{{ if eq $.Layout "lab" }}active{{ end }}" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
         {{ with site.GetPage "/tags" }}<a class="{{ if eq $.Data.Plural "tags" }}active{{ end }}" href="{{ .RelPermalink }}">{{ i18n "topics" }}</a>{{ end }}
-        <a href="{{ if eq site.Language.Lang "fr" }}{{ "a-propos" | relLangURL }}{{ else }}{{ "about" | relLangURL }}{{ end }}">{{ i18n "about" }}</a>
+        <a class="{{ if eq .Layout "about" }}active{{ end }}" href="{{ if eq site.Language.Lang "fr" }}{{ "a-propos" | relLangURL }}{{ else }}{{ "about" | relLangURL }}{{ end }}">{{ i18n "about" }}</a>
         <span class="language-switcher" aria-label="{{ i18n "languages" }}">{{ range .AllTranslations }}<a href="{{ .RelPermalink }}" lang="{{ .Language.LanguageCode }}" hreflang="{{ .Language.LanguageCode }}" class="{{ if eq .Language.Lang site.Language.Lang }}active{{ end }}">{{ upper .Language.Lang }}</a>{{ end }}</span>
       </nav>
-      {{ with site.Home.OutputFormats.Get "rss" }}
-      <a class="rss-link" href="{{ .RelPermalink }}" type="application/rss+xml" aria-label="{{ i18n "rss_title" }}" title="{{ i18n "rss_title" }}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2"></circle><path d="M3 11a10 10 0 0 1 10 10"></path><path d="M3 4a17 17 0 0 1 17 17"></path></svg>
-      </a>
-      {{ end }}
+      <a class="lookup" href="{{ "articles/" | relLangURL }}#recherche" aria-label="{{ if $fr }}Rechercher{{ else }}Search{{ end }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="21" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></a>
     </div>
   </header>
   <main id="contenu">{{ block "main" . }}{{ end }}</main>
   <footer>
+    <div class="follow"><a href="https://fr.linkedin.com/in/kevinbrunet">LinkedIn ↗</a>{{ with site.Home.OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">{{ if $fr }}Flux RSS{{ else }}RSS feed{{ end }} ↗</a>{{ end }}</div>
     <p><strong>KÉVIN BRUNET</strong><br>{{ i18n "footer_topics" }}</p>
     <p>{{ i18n "footer_signature_before" }} <a class="footer-signature" href="{{ if eq site.Language.Lang "fr" }}{{ "a-propos" | relLangURL }}{{ else }}{{ "about" | relLangURL }}{{ end }}">{{ i18n "footer_signature_link" }}</a><br>© {{ now.Year }}</p>
   </footer>

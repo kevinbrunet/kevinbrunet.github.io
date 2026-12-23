@@ -32,35 +32,24 @@ I encounter many of these challenges again in AI: risk, access rights, regulatio
 
 An AI agent does not remain a simple feature for long. As soon as it accesses data, uses tools or acts for a user, it becomes part of the information system.
 
-That raises concrete questions. Who acts? For what purpose? With which permissions? Based on what information? Who reviews the outcome? What evidence do we retain?
-
 I focus on the transition from demonstration to real-world use. This is where identity, delegation, memory, security, observability and human oversight become essential. Without them, we may have a convincing prototype, but not a system an organization can rely on.
 
-## Building the system around the model
+## What I’m exploring today
 
-**The model is not the system. Reliability is also built into the architecture around it.**
+In a payroll system, I need to explain why an employee received a particular amount. When an AI agent acts on someone’s behalf, I still need to account for the outcome. The model adds a complication. Given the same request, it may choose a different course of action on the next attempt.
 
-My work and articles explore several complementary domains:
+**How can we build a reliable system around a model whose decisions can vary from one run to the next?**
 
-- **[AI Systems & Harness Engineering](/en/topics/ai-systems-harness-engineering/)**: execution loops, tools, context, memory, orchestration and recovery. The harness organizes the model's work and carries the system's controls.
-- **[AI Evaluation / Evals](/en/topics/ai-evaluation-evals/) and [AI Reliability](/en/topics/ai-reliability/)**: oracles, reference cases, regression tests and independent evaluations. A passing test should provide useful evidence about expected behaviour.
-- **[AI Observability](/en/topics/ai-observability/) and [LLMOps / AgentOps](/en/topics/llmops-agentops/)**: traces, diagnosis, behavioural monitoring, quality, cost and latency. LLMOps addresses the industrialization of LLM applications; AgentOps extends that monitoring to agent trajectories, decisions and tool calls.
-- **[Agent Protocols](/en/topics/agent-protocols/)**: MCP, A2A and ACP, to examine the integration of tools, agents and interfaces while keeping their responsibilities clear.
-- **[AI Security](/en/topics/ai-security/) and [AI Risk & Governance](/en/topics/ai-risk-governance/)**: authority boundaries, permissions, isolation, guardrails and human oversight. The level of autonomy must remain consistent with the consequences of an error.
+I approach that question from six angles.
 
-I am developing an approach to moving from prototype to production: start with a business goal, analyse the risks, define expected behaviours and their oracles, evaluate representative cases, then observe the system in operation. Expanding its scope should be grounded in what those observations actually support.
+- **[Architecture](/en/topics/ai-systems-harness-engineering/)**. Which responsibilities belong to the agent, and which should stay with the applications that already enforce the business rules?
+- **[Security](/en/topics/ai-security/)**. If I ask an agent to summarize one record, what stops it from opening another record I also have permission to read?
+- **[Reliability](/en/topics/ai-reliability/)**. All the tests pass. How do I know the agent fixed the bug the user reported?
+- **[Observability](/en/topics/ai-observability/)**. When an agent makes a mistake, can I reconstruct what it saw, which tools it called and what actually changed?
+- **[Performance](/en/series/qwen-dsh-benchmark/)**. If a model generates twice as many tokens per second, does the team get a working fix sooner? At what cost?
+- **[Governance](/en/topics/ai-risk-governance/)**. When can an agent act on its own? Which decisions need human approval given the consequences of a mistake?
 
-This approach connects **Software Architecture, AI Systems Engineering and AI Platform Engineering**. My articles explain mechanisms, experiments and their limitations; they show how I reason about these systems.
-
-## Experience grounded in business systems
-
-Over 18 years, I have developed business systems and contributed to their architecture in healthcare, payroll, energy, insurance and retail. This work has involved access rights, traceability, continuity and evolving business rules, with concrete consequences for users.
-
-That experience has shaped an architectural practice connecting business needs, code and operations. Understanding existing systems, making responsibilities explicit and choosing controls proportionate to risk are part of that practice. My work on agentic AI systems builds on this experience.
-
-My articles provide examples: [“No Harness Is Perfect”](/en/series/aucun-harnais-n-est-parfait/) examines the limits of validation, [the series on agent authority](/en/series/qui-donne-le-droit-d-agir-a-votre-agent-ia/) explores identity and delegation, and [the ACP series](/en/series/acp-interface-manquante-des-agents/) studies the separation between interface, harness and model.
-
-The same questions run through these articles and my projects: **how do we know it works? What happens when it fails? Who can act, within which limits, and what evidence do we retain?**
+I study existing architectures, read research papers and run experiments of my own. Sometimes the measurements change my mind. In the [lab](/en/lab/), I share how I ran the tests, what I observed and which questions remain open.
 
 ## Making mechanisms visible
 

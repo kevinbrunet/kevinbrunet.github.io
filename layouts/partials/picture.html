@@ -1,0 +1,7 @@
+{{ $size := .width }}
+{{ $page := .page }}
+{{ with resources.Get (replaceRE "^/images/" "pictures/" $page.Params.cover) }}
+  {{ $large := .Resize (printf "%dx webp q84" $size) }}
+  {{ $small := .Resize (printf "%dx webp q80" (div $size 2)) }}
+  <img src="{{ $large.RelPermalink }}" srcset="{{ $small.RelPermalink }} 1x, {{ $large.RelPermalink }} 2x" width="{{ $large.Width }}" height="{{ $large.Height }}" alt="" {{ if lt $size 900 }}loading="lazy"{{ else }}itemprop="image"{{ end }}>
+{{ else }}<img src="{{ $page.Params.cover | relURL }}" alt="">{{ end }}

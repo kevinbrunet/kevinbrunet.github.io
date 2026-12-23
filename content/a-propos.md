@@ -27,39 +27,28 @@ Dans la santé, il y a le risque patient, des droits d'accès fins, les exigence
 
 Je retrouve aujourd'hui beaucoup de ces problématiques dans l'IA. Elle concentre des questions de risque, de droits d'accès, de réglementation, de temporalité, de traçabilité, de volume et de réactivité. Ces expériences me donnent un cadre concret pour les aborder.
 
-## Mettre l'IA au bon endroit
+## Mettre l’IA au bon endroit
 
 Un agent IA ne reste pas longtemps une simple fonctionnalité. Dès qu'il consulte des données, utilise des outils ou agit pour un utilisateur, il fait partie du système d'information.
 
-Il faut alors répondre à des questions concrètes. Qui agit ? Dans quel but ? Avec quelles autorisations ? À partir de quelles informations ? Qui contrôle le résultat ? Que garde-t-on comme trace ?
-
 Je m'intéresse surtout à ce passage entre la démonstration et l'usage réel. C'est là que l'identité, la délégation, la mémoire, la sécurité, l'observabilité et la supervision humaine deviennent importantes. Sans ces éléments, on peut obtenir un prototype convaincant, mais pas un système sur lequel une organisation peut compter.
 
-## Construire le système autour du modèle
+## Ce que j’explore aujourd’hui
 
-**Le modèle n'est pas le système. La fiabilité se construit aussi dans l'architecture qui l'entoure.**
+Dans un logiciel de paie, je dois pouvoir expliquer pourquoi un salarié a touché telle somme. Quand un agent IA agit pour le compte d’un utilisateur, je retrouve cette exigence. Le caractère probabiliste du modèle complique la tâche. Pour une même demande, il peut choisir un autre chemin d’une exécution à l’autre.
 
-Mes travaux et mes articles portent sur plusieurs domaines complémentaires :
+**Comment construire un système fiable autour d’un modèle dont les décisions peuvent varier ?**
 
-- **[AI Systems & Harness Engineering](/sujets/ai-systems-harness-engineering/)** : boucle d'exécution, outils, contexte, mémoire, orchestration et reprise après échec. Le harness organise le travail du modèle et porte les contrôles du système.
-- **[AI Evaluation / Evals](/sujets/ai-evaluation-evals/) et [AI Reliability](/sujets/ai-reliability/)** : oracles, cas de référence, tests de régression et indépendance des évaluations. Un test qui passe doit apporter une preuve utile sur le comportement attendu.
-- **[AI Observability](/sujets/ai-observability/) et [LLMOps / AgentOps](/sujets/llmops-agentops/)** : traces, diagnostic, suivi du comportement, qualité, coût et latence. LLMOps concerne l'industrialisation des applications LLM ; AgentOps étend ce suivi aux trajectoires, aux décisions et aux appels d'outils des agents.
-- **[Agent Protocols](/sujets/agent-protocols/)** : MCP, A2A et ACP, pour réfléchir à l'intégration des outils, des agents et des interfaces sans confondre leurs responsabilités.
-- **[AI Security](/sujets/ai-security/) et [AI Risk & Governance](/sujets/ai-risk-governance/)** : frontières d'autorité, permissions, isolation, guardrails et supervision humaine. Le niveau d'autonomie doit rester cohérent avec les conséquences d'une erreur.
+J’aborde cette question sous six angles.
 
-Je formalise une démarche de passage du prototype à la production : partir d'un objectif métier, analyser les risques, définir les comportements attendus et leurs oracles, évaluer sur des cas représentatifs, puis observer le système en fonctionnement. L'élargissement de son périmètre doit s'appuyer sur ce que ces observations permettent réellement de conclure.
+- **[Architecture](/sujets/ai-systems-harness-engineering/)**. Quelles responsabilités confier à l’agent ? Lesquelles laisser aux applications qui font déjà respecter les règles métier ?
+- **[Sécurité](/sujets/ai-security/)**. Si je demande à un agent de résumer un dossier, qu’est-ce qui l’empêche d’en ouvrir un autre auquel j’ai également accès ?
+- **[Fiabilité](/sujets/ai-reliability/)**. Tous les tests passent. Comment savoir si l’agent a corrigé le problème que l’utilisateur a signalé ?
+- **[Observabilité](/sujets/ai-observability/)**. Quand un agent se trompe, puis-je retrouver les informations dont il disposait, les outils qu’il a appelés et ce qu’il a réellement modifié ?
+- **[Performance](/series/qwen-dsh-benchmark/)**. Si le modèle génère deux fois plus de tokens par seconde, l’équipe obtient-elle plus vite un correctif qui fonctionne ? À quel coût ?
+- **[Gouvernance](/sujets/ai-risk-governance/)**. Quand peut-on laisser l’agent agir seul ? Quelles décisions faut-il soumettre à une personne, compte tenu des conséquences d’une erreur ?
 
-Cette démarche relie **Software Architecture, AI Systems Engineering et AI Platform Engineering**. Mes articles exposent les mécanismes, les expérimentations et leurs limites ; ils donnent à voir ma manière de raisonner sur ces systèmes.
-
-## Une expérience ancrée dans les systèmes métier
-
-Pendant 18 ans, j'ai développé et participé à l'architecture de systèmes métier dans la santé, la paie, l'énergie, les assurances et le retail. Ce parcours m'a confronté aux questions de droits d'accès, de traçabilité, de continuité et d'évolution des règles métier, avec des conséquences concrètes pour les utilisateurs.
-
-J'en ai tiré une pratique de l'architecture qui relie le besoin métier, le code et l'exploitation. Comprendre l'existant, expliciter les responsabilités et choisir des contrôles proportionnés au risque font partie de cette pratique. C'est sur cette expérience que s'appuie mon travail sur les systèmes IA agentiques.
-
-Mes articles en donnent des exemples : [« Aucun harnais n'est parfait »](/series/aucun-harnais-n-est-parfait/) examine les limites de la validation, [« Qui donne le droit d'agir à votre agent IA ? »](/series/qui-donne-le-droit-d-agir-a-votre-agent-ia/) détaille l'identité et la délégation, et [la série sur ACP](/series/acp-interface-manquante-des-agents/) étudie la séparation entre interface, harness et modèle.
-
-Le fil conducteur de ces travaux reste celui de mes projets : **comment savons-nous que cela fonctionne ? Que se passe-t-il quand cela échoue ? Qui peut agir, jusqu'où, et quelle preuve gardons-nous ?**
+J’étudie des architectures existantes, je lis des publications scientifiques et je mène mes propres essais. Il arrive que les mesures me donnent tort. Dans le [laboratoire](/laboratoire/), je partage la manière dont j’ai conduit ces essais, les résultats obtenus et les questions qui restent ouvertes.
 
 ## Rendre les mécanismes visibles
 

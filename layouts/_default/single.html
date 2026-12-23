@@ -12,12 +12,14 @@
         <span>·</span><time itemprop="datePublished" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date | time.Format ":date_long" }}</time><span>·</span><span>{{ i18n "reading_time" .ReadingTime }}</span>
       </div>
     </div>
-    {{ with .Params.cover }}<figure class="article-cover"><img itemprop="image" src="{{ . | relURL }}" alt="{{ i18n "article_cover_alt" $.Title }}"></figure>{{ else }}<div class="cover-mechanism" aria-hidden="true"><span></span><span></span><span></span><i></i></div>{{ end }}
+    {{ with .Params.cover }}<figure class="article-cover">{{ partial "picture" (dict "page" $ "width" 980) }}</figure>{{ else }}<div class="cover-mechanism" aria-hidden="true"><span></span><span></span><span></span><i></i></div>{{ end }}
   </header>
+  {{ $guideNav := partial "guide-links" . }}{{ $guideNav }}
   <div class="article-layout">
     <aside><p class="eyebrow">{{ i18n "filed_under" }}</p>{{ range .GetTerms "categories" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ with .GetTerms "tags" }}<p class="eyebrow article-topics-label">{{ i18n "topics" }}</p>{{ range . }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ end }}</aside>
-    <div class="prose" itemprop="articleBody">{{ .Content }}</div>
+    <div class="prose" itemprop="articleBody">{{ if ge (len .Fragments.Identifiers) 2 }}<details class="contents"><summary>{{ if eq site.Language.Lang "fr" }}Sommaire{{ else }}Contents{{ end }}</summary>{{ .TableOfContents }}</details>{{ end }}{{ .Content }}</div>
   </div>
+  {{ $guideNav }}
   <aside class="article-citation" aria-labelledby="article-citation-title">
     <div class="article-citation__header">
       <p class="article-citation__label" id="article-citation-title">{{ i18n "article_citation_title" }}</p>
@@ -32,6 +34,9 @@
   </aside>
   {{ with .GetTerms "series" }}{{ $series := index . 0 }}
   <section class="series-next"><p class="eyebrow">{{ i18n "continue_series" }}</p><h2>{{ $series.LinkTitle }}</h2>{{ range sort $series.Pages "Params.series_order" }}<a href="{{ .RelPermalink }}"><span>{{ printf "%02d" .Params.series_order }}</span>{{ .Title }}</a>{{ end }}</section>
+  {{ else }}
+  {{ $related := (where site.RegularPages "Section" "articles").Related . | first 3 }}
+  {{ with $related }}<section class="series-next"><h2>{{ if eq site.Language.Lang "fr" }}À lire aussi{{ else }}Further reading{{ end }}</h2>{{ range . }}<a href="{{ .RelPermalink }}"><span>→</span>{{ .Title }}</a>{{ end }}</section>{{ end }}
   {{ end }}
 </article>
 {{ end }}

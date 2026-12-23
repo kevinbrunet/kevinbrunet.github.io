@@ -1,41 +1,37 @@
 {{ define "main" }}
+{{ $fr := eq site.Language.Lang "fr" }}
 {{ $articles := where site.RegularPages "Section" "articles" }}
-<section class="reference-hero">
-  <div class="reference-hero__copy">
-    <p class="eyebrow hero-positioning">{{ i18n "hero_positioning" }}</p>
-    <h1>{{ i18n "hero_title_line_1" }}<br><em>{{ i18n "hero_title_line_2" }}</em></h1>
-    <p><strong>{{ site.Params.description }}</strong></p>
-    <p class="hero-focus">{{ i18n "hero_focus" }}</p>
-    <a class="button" href="#articles">{{ i18n "read_articles" }} <span>→</span></a>
-    {{ with site.GetPage "a-propos" }}<a class="hero-about" href="{{ .RelPermalink }}">{{ i18n "my_approach" }} →</a>{{ end }}
+{{ $lab := site.GetPage "/laboratoire" }}
+<div class="studio">
+<section class="intro">
+  <div>
+    <p class="label">{{ if $fr }}Architecture logicielle & IA agentique{{ else }}Software architecture & agentic AI{{ end }}</p>
+    <h1>{{ if $fr }}Architecturer<br><em>la confiance.</em>{{ else }}Architecting<br><em>trust.</em>{{ end }}</h1>
+    <p class="pitch">{{ if $fr }}Un agent sait appeler une API. Qui lui donne le droit de le faire ? Comment vérifier le résultat ?{{ else }}An agent knows how to call an API. Who gives it permission? How do we verify the result?{{ end }}</p>
+    <p class="byline">{{ if $fr }}Je suis <a href="/a-propos/">Kévin Brunet</a>, architecte logiciel. Je partage mes essais, mes erreurs et les contrôles que je mets en place autour des agents IA.{{ else }}I’m <a href="/en/about/">Kévin Brunet</a>, a software architect. I share my experiments, mistakes and the controls I put around AI agents.{{ end }}</p>
+    <div class="actions"><a href="#parcours">{{ if $fr }}Choisir un parcours{{ else }}Start here{{ end }} <span>↓</span></a><a href="{{ $lab.RelPermalink }}">{{ if $fr }}Mes expériences{{ else }}My experiments{{ end }} <span>→</span></a></div>
   </div>
-  <figure class="reference-hero__art">
-    {{ $heroImage := "/images/boucle-systeme-agent-ia-transparent.png?v=20260807-2" }}
-    {{ if eq site.Language.Lang "en" }}{{ $heroImage = "/images/boucle-systeme-agent-ia-en.png?v=20260808-2" }}{{ end }}
-    <img src="{{ $heroImage | relURL }}" alt="{{ i18n "hero_image_alt" }}">
+  <figure class="agent-art">
+    {{ $file := cond $fr "boucle-systeme-agent-ia-transparent" "boucle-systeme-agent-ia-en" }}
+    {{ $img := resources.Get (printf "pictures/%s.png" $file) }}
+    {{ $large := $img.Resize "1600x webp q92" }}
+    <a href="{{ printf "/images/%s.png" $file | relURL }}" aria-label="{{ if $fr }}Agrandir le schéma de l’agent IA{{ else }}Enlarge the AI agent diagram{{ end }}">
+      <img src="{{ $large.RelPermalink }}" srcset="{{ ($img.Resize "900x webp q90").RelPermalink }} 900w, {{ $large.RelPermalink }} 1600w" sizes="(max-width: 860px) 90vw, 46vw" width="{{ $large.Width }}" height="{{ $large.Height }}" alt="{{ i18n "hero_image_alt" }}" fetchpriority="high">
+    </a>
   </figure>
 </section>
-
-<section class="reference-articles" id="articles">
-  <div class="reference-heading"><h2>{{ i18n "latest_articles" }}</h2><span></span><a href="{{ "articles" | relLangURL }}">{{ i18n "all_articles" }} →</a></div>
-  <div class="article-grid">{{ range first 3 $articles }}{{ partial "article-card.html" . }}{{ end }}</div>
-</section>
-
-<section class="dark-section reference-series">
-  <div class="reference-heading"><h2>{{ i18n "series" }}</h2><span></span><a href="{{ "series" | relLangURL }}">{{ i18n "all_series" }} →</a></div>
-  <div class="series-list">
-    {{ $seriesByWeight := sort site.Taxonomies.series.ByCount "Page.Weight" "asc" }}
-    {{ range $index, $series := $seriesByWeight }}
-      <a class="series-row" href="{{ .Page.RelPermalink }}">
-        <span class="series-row__number" aria-hidden="true">{{ printf "%02d" (add $index 1) }}</span>
-        <span class="series-row__copy">
-          <strong>{{ .Page.LinkTitle }}</strong>
-          <span class="series-row__description">{{ with .Page.Description }}{{ . }}{{ else }}{{ i18n "series_fallback" }}{{ end }}</span>
-          <small>{{ .Count }} {{ i18n "article_count" .Count }}</small>
-        </span>
-        <span class="arrow" aria-hidden="true">→</span>
-      </a>
-    {{ end }}
-  </div>
-</section>
-{{ end }}
+<section id="parcours">
+<div class="rule"><h2>{{ if $fr }}Parcours de lecture{{ else }}Reading paths{{ end }}</h2><a href="{{ "series/" | relLangURL }}">{{ len site.Taxonomies.series }} {{ i18n "series" | lower }} →</a></div>
+<div class="paths">
+{{ $paths := slice
+(dict "id" "construire" "icon" "M3 10 18 2l15 8-15 8z M3 17l15 8 15-8 M3 24l15 8 15-8")
+(dict "id" "securiser" "icon" "M18 2 32 7v9q0 11-14 18Q4 27 4 16V7z M11 17l5 5 10-11")
+(dict "id" "evaluer" "icon" "M2 17h8l5-12 6 24 5-12h8 M4 10V4h6 M26 4h6v6 M4 25v6h6 M26 31h6v-6") }}
+{{ range $i,$p := $paths }}{{ with site.GetPage (printf "/guide-%s" $p.id) }}
+<a href="{{ .RelPermalink }}"><svg viewBox="0 0 36 36" width="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="{{ $p.icon }}"/></svg><strong>{{ .Title }}</strong><span>→</span><p>{{ .Params.question }}</p><small>{{ (partial "plan" .).summary }}</small></a>
+{{ end }}{{ end }}
+</div></section>
+{{ partial "lab" . }}
+<section class="recent"><div class="rule"><h2>{{ i18n "latest_articles" }}</h2><a href="{{ "articles/" | relLangURL }}">{{ len $articles }} articles →</a></div>
+<div class="shelf">{{ range first 3 $articles }}<a href="{{ .RelPermalink }}">{{ partial "picture" (dict "page" . "width" 800) }}<small>{{ .Date | time.Format ":date_medium" }} · {{ .ReadingTime }} min</small><h3>{{ .Title }}</h3><p>{{ .Description }}</p></a>{{ end }}</div>
+</section></div>{{ end }}

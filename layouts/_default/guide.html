@@ -1,0 +1,24 @@
+{{ define "main" }}
+{{ $fr := eq site.Language.Lang "fr" }}
+{{ $plan := partial "plan" . }}
+<article class="guide studio">
+<header>
+<a class="back" href="{{ site.Home.RelPermalink }}#parcours">← {{ if $fr }}Tous les parcours{{ else }}All reading paths{{ end }}</a>
+<p class="label">{{ if $fr }}Parcours{{ else }}Reading path{{ end }} · {{ .Title }}</p>
+<h1>{{ .Params.question }}</h1><p class="lead">{{ .Description }}</p>
+<small>{{ $plan.summary }}</small>
+</header>
+<ol>
+{{ range $i, $step := $plan.steps }}
+<li id="step-{{ add 1 $i }}">
+<span aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span>
+<div><h2>{{ .heading }}</h2><p>{{ .why }}</p>
+<a class="read" href="{{ .page.RelPermalink }}?path={{ $.Params.key }}">
+<small>{{ .series.LinkTitle }} · {{ if $fr }}ép.{{ else }}ep.{{ end }} {{ .page.Params.series_order }} · {{ .page.ReadingTime }} min</small>
+<strong>{{ .page.Title }} →</strong></a></div>
+</li>
+{{ end }}
+</ol>
+<section id="practice"><h2>{{ if $fr }}À essayer sur votre projet{{ else }}Try it on your project{{ end }}</h2><p>{{ .Params.exercise }}</p>
+<a href="{{ site.Home.RelPermalink }}#parcours">{{ if $fr }}Choisir un autre parcours{{ else }}Choose another path{{ end }} →</a></section>
+</article>{{ end }}

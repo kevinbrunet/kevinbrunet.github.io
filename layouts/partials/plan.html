@@ -1,0 +1,11 @@
+{{ $steps := slice }}{{ $minutes := 0 }}{{ $series := slice }}
+{{ range .Params.steps }}
+  {{ $step := . }}
+  {{ with site.GetPage .article }}
+    {{ $minutes = add $minutes .ReadingTime }}
+    {{ $term := index (.GetTerms "series") 0 }}
+    {{ $series = $series | append $term.RelPermalink }}
+    {{ $steps = $steps | append (dict "page" . "series" $term "heading" $step.heading "why" $step.why) }}
+  {{ else }}{{ errorf "Missing reading path article %s" $step.article }}{{ end }}
+{{ end }}
+{{ return (dict "steps" $steps "summary" (printf "%d articles · %d %s · %d min" (len $steps) (len (uniq $series)) (cond (eq site.Language.Lang "fr") "séries" "series") $minutes)) }}

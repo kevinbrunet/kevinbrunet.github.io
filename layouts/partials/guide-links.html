@@ -1,0 +1,18 @@
+{{ $fr := eq site.Language.Lang "fr" }}
+{{ range where site.RegularPages "Layout" "guide" }}
+  {{ $guide := . }}
+  {{ $steps := (partialCached "plan" . .RelPermalink).steps }}
+  {{ range $i,$step := $steps }}
+    {{ if eq $step.page.RelPermalink $.RelPermalink }}
+    {{ $n := add 1 $i }}
+    <nav hidden data-guide="{{ $guide.Params.key }}" class="guide-nav" aria-label="{{ $guide.Title }}">
+      <a href="{{ $guide.RelPermalink }}#step-{{ $n }}">← {{ if $fr }}Parcours{{ else }}Path{{ end }} · {{ $guide.Title }} · {{ $n }}/{{ len $steps }}</a>
+      {{ if lt $n (len $steps) }}{{ $next := index $steps $n }}
+        <a href="{{ $next.page.RelPermalink }}?path={{ $guide.Params.key }}">{{ if $fr }}Étape suivante{{ else }}Next step{{ end }} · {{ $next.heading }} →</a>
+      {{ else }}
+        <a href="{{ $guide.RelPermalink }}#practice">{{ if $fr }}Passer à la pratique{{ else }}Put it into practice{{ end }} →</a>
+      {{ end }}
+    </nav>
+    {{ end }}
+  {{ end }}
+{{ end }}

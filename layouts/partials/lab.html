@@ -1,0 +1,19 @@
+{{ $fr := eq site.Language.Lang "fr" }}
+{{ $lab := site.GetPage "/laboratoire" }}
+<section class="bench">
+<div class="rule">{{ if .IsHome }}<h2>{{ $lab.Title }}</h2><a href="{{ $lab.RelPermalink }}">{{ if $fr }}Toutes les expériences{{ else }}All experiments{{ end }} →</a>{{ else }}<h1>{{ $lab.Title }}</h1>{{ end }}</div>
+{{ with site.GetPage "/articles/agents-code-44-lignes-benchmark" }}
+<a class="experiment" href="{{ .RelPermalink }}"><div>
+<small>01 &nbsp; / &nbsp; DeepSWE · pi</small>
+<h2>{{ if $fr }}44 lignes pour alléger le contexte d’un agent{{ else }}44 lines to shrink an agent’s context{{ end }}</h2>
+<p>{{ if $fr }}J’ai comparé quatre configurations de pi. Masquer les anciennes sorties d’outils réduit les compactages sur les tâches testées.{{ else }}I compared four pi configurations. Masking old tool outputs reduced compactions on the tasks I tested.{{ end }}</p>
+<strong>{{ if $fr }}Lire le protocole et les résultats{{ else }}Read the protocol and results{{ end }} →</strong></div>
+<div class="measure"><small>{{ if $fr }}Essais au-delà de 100 000 tokens{{ else }}Runs above 100,000 tokens{{ end }}</small>
+<div>{{ if $fr }}Sans masquage{{ else }}Without masking{{ end }} <b>38 %</b></div><i></i>
+<div>{{ if $fr }}Avec masquage{{ else }}With masking{{ end }} <b>10 %</b></div><i></i></div></a>
+{{ end }}
+{{ if not .IsHome }}
+{{ range $i,$slug := slice "qwen-dsh-benchmark" "quand-le-proxy-comprend-ce-qu-il-protege" "la-grammaire-des-agents" }}
+{{ with site.GetPage (printf "/series/%s" $slug) }}<a class="test" href="{{ .RelPermalink }}"><small>0{{ add $i 2 }} / {{ len .Pages }} articles</small><h2>{{ .Title }} →</h2><p>{{ .Description }}</p></a>{{ end }}{{ end }}
+{{ end }}
+</section>
