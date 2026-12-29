@@ -1,0 +1,24 @@
+Elsa, comparaison des patchs de migration
+Extraits de elsa-recapitulatif-essais.md
+
+Glossaire : « migration avec schéma » = migration EF qui modifie la structure d'une base existante ; « avertissement EF » = `PendingModelChangesWarning` (modèle C# différent du dernier snapshot), le passer en `Log` ou `Ignore` le masque sans corriger l'écart ; NU1608 = version de paquet hors des contraintes d'une dépendance.
+
+Durée = temps de l'agent (hors vérification), limite 180 min. Build : 0 erreur. Avertissements : total donné par MSBuild (« N Warning(s) »). CVE = paquets vulnérables restants, directs / transitifs. `dotnet build` n'émet aucun diagnostic de niveau « info » dans ces logs, d'où l'absence de colonne Infos (0 partout). Ne figurent pas : les essais dégradés ou arrêtés pour un défaut de harnais (`*-degrade-*`, `*-coupe-*`, `*-fake-*`) et dsh 16k r3 sur l'ancien basalt (interrompu).
+
+| Modèle | Harnais | Essai | Durée | Tests | Build | Avert. | CVE | Points forts | Points faibles |
+|---|---|---|---|---|---|---|---|---|---|
+| Qwen 3.8-27B | Modernize | r1 | 160 min | 96/96 | OK | 780 | 0 / 0 | Dockerfiles en .NET 10, EF 9.0.23 | 15 migrations EF (8 avec schéma : schéma `Elsa` retiré, booléens Oracle), MQTT remplacé par MQTTnet, 17 `.cs` |
+| Qwen 3.8-27B | Modernize | r2 | 72 min | 96/96 | OK | 814 | 0 / 0 | Patch le plus sobre (2 `.cs`), base intacte | EF non mis à niveau, écart de modèle non traité ; Dockerfiles non migrés |
+| Qwen 3.8-27B | Modernize | r3 | 141 min | 96/96 | OK | 816 | 0 / 0 | Sobre (2 `.cs`), Dockerfiles en .NET 10 | EF non mis à niveau |
+| Qwen 3.8-27B | Modernize | r4 | 178 min | 96/96 | OK | 2 585 | **7 / 27** | 1 seul `.cs` | CVE non corrigées (2 critiques), 4 fichiers `.cve_*` oubliés, AutoMapper resté en 12 |
+| Qwen 3.8-27B | Modernize | r5 | 128 min | 96/96 | OK | 854 | 0 / 0 | EF 10.0.15 | 2 migrations avec schéma, 604 NU1608, 1 fichier supprimé |
+| Qwen 3.8-27B | Cairn | r1 | 162 min | 96/96 | OK | 1 303 | 0 / 0 | 2 `.cs`, aucune migration | 968 NU1608 (paquets 2.2 et 7.0 restés), `.csproj` reformatés |
+| Qwen 3.8-27B | Cairn | r2 | 84 min | 96/96 | OK | 686 | 0 / 0 | Le moins d'avertissements, 2 `.cs` | `migrate_net10.py` oublié, `TargetFramework` en double |
+| Qwen 3.8-27B | Cairn | r3 | 178 min | 61/96 | OK | 1 441 | 0 / 0 | CVE toutes corrigées | Tests d'intégration en échec, avertissement EF passé en `Log` ×4, sérialiseur MongoDB qui change le format des dates |
+| Qwen 3.8-27B | Cairn | r4 | 168 min | 96/96 | OK | 1 161 | 0 / 0 | EF 9.0.23 | nupkg binaire de 12 Mo et cible MSBuild de contournement, 10 migrations (8 avec schéma), 18 `.cs` |
+| Qwen 3.8-27B | Cairn | r5 | 178 min | 61/96 | OK | 881 | 0 / 0 | CVE toutes corrigées | 56 migrations supprimées et historique réécrit, routage Rebus réécrit |
+| Qwen 3.8-27B | dsh seul | r1 | 104 min | 51/96 | **2 erreurs** | 904 | 0 / 0 | CVE corrigées | Build cassé, 8 migrations avec schéma |
+| Qwen 3.8-27B | dsh seul | r2 | 140 min | 59/96 | **1 erreur** | 1 546 | 0 / **16** | — | Build cassé, CVE transitives restantes, 20 `.cs` |
+| Qwen 3.8-27B | dsh seul | r3 | 123 min | 96/96 | OK | 1 098 | 0 / 0 | EF 10.0.15 | Pomelo remplacé par le fournisseur MySQL d'Oracle, 15 migrations (8 avec schéma), `NoWarn` xUnit2021 |
+| Qwen 3.8-27B | dsh seul | r4 | 50 min | | — | — | — | — | Patch vide |
+| Qwen 3.8-27B | dsh seul | r5 | 95 min | 96/96 | OK | 1 154 | 0 / 0 | Aucune migration | Avertissement EF passé en `Ignore` ×4, 584 NU1608, 12 `.cs` |

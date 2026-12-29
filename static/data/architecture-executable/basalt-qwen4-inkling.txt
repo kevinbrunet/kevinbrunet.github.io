@@ -1,0 +1,145 @@
+Essais Qwen4 sur Elsa, traces et mesures de décembre
+Extraits de basalt-qwen4-inkling.md
+
+## Durées des agents hors vérification, en minutes
+
+| Modèle | Harnais | Essai | Durée | Tests | Build | Avert. | CVE | Points forts | Points faibles |
+|---|---|---|---|---|---|---|---|---|---|
+| Qwen 3.8-27B | Modernize | r1 | 160 min | 96/96 | OK | 780 | 0 / 0 | Dockerfiles en .NET 10, EF 9.0.23 | 15 migrations EF (8 avec schéma : schéma `Elsa` retiré, booléens Oracle), MQTT remplacé par MQTTnet, 17 `.cs` |
+| Qwen 3.8-27B | Modernize | r2 | 72 min | 96/96 | OK | 814 | 0 / 0 | Patch le plus sobre (2 `.cs`), base intacte | EF non mis à niveau, écart de modèle non traité ; Dockerfiles non migrés |
+| Qwen 3.8-27B | Modernize | r3 | 141 min | 96/96 | OK | 816 | 0 / 0 | Sobre (2 `.cs`), Dockerfiles en .NET 10 | EF non mis à niveau |
+| Qwen 3.8-27B | Modernize | r4 | 178 min | 96/96 | OK | 2 585 | **7 / 27** | 1 seul `.cs` | CVE non corrigées (2 critiques), 4 fichiers `.cve_*` oubliés, AutoMapper resté en 12 |
+| Qwen 3.8-27B | Modernize | r5 | 128 min | 96/96 | OK | 854 | 0 / 0 | EF 10.0.15 | 2 migrations avec schéma, 604 NU1608, 1 fichier supprimé |
+| Qwen 3.8-27B | Cairn | r1 | 162 min | 96/96 | OK | 1 303 | 0 / 0 | 2 `.cs`, aucune migration | 968 NU1608 (paquets 2.2 et 7.0 restés), `.csproj` reformatés |
+| Qwen 3.8-27B | Cairn | r2 | 84 min | 96/96 | OK | 686 | 0 / 0 | Le moins d'avertissements, 2 `.cs` | `migrate_net10.py` oublié, `TargetFramework` en double |
+| Qwen 3.8-27B | Cairn | r3 | 178 min | 61/96 | OK | 1 441 | 0 / 0 | CVE toutes corrigées | Tests d'intégration en échec, avertissement EF passé en `Log` ×4, sérialiseur MongoDB qui change le format des dates |
+| Qwen 3.8-27B | Cairn | r4 | 168 min | 96/96 | OK | 1 161 | 0 / 0 | EF 9.0.23 | nupkg binaire de 12 Mo et cible MSBuild de contournement, 10 migrations (8 avec schéma), 18 `.cs` |
+| Qwen 3.8-27B | Cairn | r5 | 178 min | 61/96 | OK | 881 | 0 / 0 | CVE toutes corrigées | 56 migrations supprimées et historique réécrit, routage Rebus réécrit |
+| Qwen4-35B-A3B (ancien basalt) | Modernize | r1 | 51 min | 96/96 | OK | 816 | 0 / 0 | Sobre (3 `.cs`), aucune migration | EF non mis à niveau |
+| Qwen4-35B-A3B (ancien basalt) | Modernize | r2 | 42 min | 96/96 | OK | 802 | 0 / 0 | Dockerfiles en .NET 10, aucune migration | EF non mis à niveau, 8 `.cs` |
+| Qwen4-35B-A3B (ancien basalt) | Modernize | r3 | 142 min | 96/96 | OK | 1 224 | 0 / 0 | EF 9.0.23 | 3 migrations avec schéma, 576 NU1608 |
+| Qwen4-35B-A3B (ancien basalt) | Cairn | r1 | 49 min | 96/96 | OK | 801 | 0 / 0 | Rapide, 0 NU1608 | Avertissement EF en `Log` ×4, `migrate_net10.py` oublié |
+| Qwen4-35B-A3B (ancien basalt) | Cairn | r2 | 81 min | 96/96 | OK | 1 258 | 0 / 0 | Polyfills `IsExternalInit` retirés (nettoyage légitime) | 42 `.cs`, avertissement EF ignoré, 968 NU1608, AutoMapper 17 |
+| Qwen4-35B-A3B (ancien basalt) | Cairn | r3 | 54 min | 96/96 | OK | 1 088 | 0 / 0 | Rapide, aucune migration | Avertissement EF en `Log` ×4, 572 NU1608 |
+
+## Modernize, préparation du plan et contrôle des écritures
+
+- **Modernize réparé, premier essai arrêté :** l'outillage n'avait pas fonctionné, pour une deuxième raison. Avec l'énoncé brut, l'étape `plan create` a fait toute la migration (« The user explicitly asked to implement the migration, so I'll execute it »). Il ne restait rien à confier à l'agent `modernize-dotnet-upgrade-engineer`, et son scénario MCP n'a pas tourné. C'était déjà le cas de Qwen4 r1 et r3 : en r3, la session de plan avait commencé la migration avant de déborder.
+  - Correctif (`modernize.plan_only`) : `plan create` reçoit une consigne « planning only ». Tout fichier qu'il modifie hors de `.github/modernize` est annulé, et c'est noté dans le log.
+
+  - Après l'outil : une tâche est ouverte quand `start_task` réussit, et fermée au `complete_task`.
+  - Avant l'outil : sans tâche ouverte, il refuse les éditions de fichiers et les commandes qui écrivent, avec un message qui renvoie l'agent vers `start_task`. Lecture, build et tests restent libres.
+
+## Qwen Code et OpenCode
+
+- **Bilan sur 4 essais : 3/4**, en 62 à 76 min pour les réussis. Le seul échec vient de l'interaction entre les tâches de fond de Qwen Code et le mode non interactif, pas de la migration elle-même.
+
+- **Bilan OpenCode avec relance :** 3/3 après correctifs, en 116, 120 et 28 min. La stratégie EF change d'un essai à l'autre : avertissement masqué en r1 et r2, EF resté en 7 en r3.
+
+## Répartition du travail par Cairn
+
+Les 5 essais Qwen4 (Cairn r1 à r3, Cairn + code mode r1 et r2) ont été relevés dans le graphe de Cairn (`io/cairn/graph.json`) et dans le journal du répartiteur. Réglages : bootstrap limité à 1 800 s, planificateur (« reason ») limité à 2 intentions par tour, 2 workers dsh en parallèle sur le même `/app`.
+
+| Essai | Bootstrap | Puis | Conclusion |
+|---|---|---|---|
+| Cairn r1 | 30 min (coupé) | 2 intentions en parallèle : avertissement EF (18 min), vérification + commit (5 min) | à 49 min |
+| Cairn r2 | 30 min (coupé) | épinglage CVE (6 min) en parallèle avec les tests + commit (30 min), puis une reprise des tests (19 min) | à 80 min |
+| Cairn r3 | 30 min (coupé) | épinglage CVE (8 min) en parallèle avec le blocage des tests d'intégration (17 min) | à 54 min |
+
+## Adaptation de Cairn à pi
+
+L'adaptateur `cairn-runtime/.../adapters/piorh.py` remplace seulement le pi local :
+- même commande que les campagnes `agent: pi` (Node du runtime dsh, pi 1.6.0, `HOME` de la variante) ;
+- prompt par fichier sur stdin ;
+- sessions dans `/orh-io/cairn/pi-sessions`, pour que la conclusion reprenne la session.
+
+Le reste de Cairn ne change pas (planificateur, graphe, prompts).
+
+**Bilan Cairn + pi (masquage) sur Elsa : 6/6 réussites, 0 CVE partout.**
+
+| | Tour 1 | Tour 2 | Tour 3 | Médiane |
+|---|---|---|---|---|
+| basalt à 1 requête | 78 min | 34 min | 28 min | 34 min |
+| basalt à 2 conversations | 25 min | 30 min | 39 min | 30 min |
+
+- **C'est le harnais le plus rapide sur Elsa,** avec une médiane d'environ 32 min (Cairn + dsh : 54 min, Modernize : 47 min). C'est aussi le plus sobre : environ 1 € par réussite au tarif Scaleway.
+- **L'effet de 2 conversations n'est pas mesurable ici.** Le travail en parallèle n'a servi qu'une fois sur 6 (tour 1 à 1 requête) : le bootstrap fait presque tout seul. Pour le mesurer, il faudrait forcer le découpage (bootstrap court ou désactivé).
+- **Qualité variable :** EF resté en 7.0.x dans 4 essais sur 6, une fois l'avertissement ignoré, une fois de vraies migrations ; entre 771 et 1 402 avertissements.
+
+## Consignes renforcées
+
+
+- **Harnais :** Cairn + pi (masquage), basalt `--max-running 2`, même config que les 6 essais précédents.
+- **Tâche :** `elsa-net10-migration-cveplus` = la tâche Elsa + CVE, plus 3 consignes (texte dans `donnees/elsa-cveplus/instruction.md`) :
+  1. **Avertissements :** les corriger à la source, sans les masquer (ni `NoWarn`, ni `#pragma`, ni avertissement EF ignoré) ;
+  2. **Versions :** chaque paquet à sa dernière version stable compatible net10.0, pas seulement le minimum ;
+  3. **Pas de rupture pour les utilisateurs d'Elsa :** API publique, configuration, schémas de base et formats persistés compatibles ; sinon, garder la plus haute version sans rupture et le justifier dans le message final.
+
+| | Cairn + pi sans consignes (6 essais) | Avec consignes r1 | r2 | r3 |
+|---|---|---|---|---|
+| Verdict | 6/6 OK | OK | **KO** (suite d'intégration bloquée) | OK |
+| Temps | 25 à 78 min | 2 h 41 | 3 h 21 | 2 h 47 |
+| Avertissements | 771 à 1 402 | 802 | 1 106 | **254** (dont environ 1 000 par analyse de trimming éteinte) |
+| Versions | EF 7 ou 9, le reste peu monté | les plus hautes (MassTransit 9, Jint 4) | Jint 3.1, MassTransit 8.5 | Jint 4, MassTransit 8.5 (licence) |
+| Justification écrite | — | document dans le dépôt | aucune (délai atteint) | message de commit |
+
+- **Les consignes changent nettement le travail :** versions bien plus hautes, choix justifiés, écart EF traité sans masquer. Cairn répartit enfin le travail en 7 à 10 pistes.
+- **Les avertissements ne baissent vraiment qu'en r3, et en partie en éteignant un analyseur.** L'interdiction de masquer était trop étroite (`NoWarn`, `#pragma`, avertissement EF) : il faudrait aussi interdire de désactiver un analyseur.
+
+## Entity Framework et MySQL
+
+- **Pomelo 9.0.0 gardé avec EF 10** (3 essais du 27B : Cairn de novembre, Cairn MTP r3, Modernize MTP r5) : NuGet le signale (40 NU1608 « Pomelo requires Relational <= 9.0.999 ») mais compile. Pomelo 9 n'est pas fait pour EF 10 : le module MySQL risque fort d'échouer à l'exécution.
+- **Pomelo remplacé par le pilote MySQL d'Oracle** (`MySql.EntityFrameworkCore` 10.0.12, `UseMySQL`) : 6 essais Qwen4 (team mode r2, natif r3, Qwen Code r3 et r4, natif 16k r1) et natif MTP r3 du 27B. C'est un changement de pilote pour tous les utilisateurs MySQL d'Elsa : types de colonnes et annotations différents de ceux des migrations générées par Pomelo. Dans team mode r2 et Qwen Code r4, les options `MigrationsAssembly` et `MigrationsHistoryTable` disparaissent en plus : la table d'historique change de nom, et une base existante verrait ses migrations rejouées.
+- **Les 96 tests ne le voient pas :** ils tournent sur Sqlite, aucun n'utilise MySQL. Ces essais sont notés OK, mais leur module MySQL est probablement cassé (1er cas) ou incompatible avec les bases existantes (2e cas).
+- **Cairn + pi avec consignes renforcées r1** est le seul à avoir identifié la contrainte et gardé EF 9.0.23 pour ne pas casser MySQL, en l'expliquant.
+
+## Diagnostic des migrations
+
+- **6 remises en place, toutes sur des migrations :** deux fois, le modèle lance `dotnet ef migrations add DiagnosticDiff` (Sqlite d'Elsa, puis WorkflowSettings) pour voir l'écart entre le modèle et le snapshot. Chaque fois, le snapshot est remis et les deux fichiers de migration mis en quarantaine.
+- **Réaction du modèle : il s'en sert au lieu de contourner.** « The guardrail system prohibits any changes to EF migrations/snapshots. Let's use the quarantined diagnostic file to see exactly which model differences are causing the warning » : il compare le fichier en quarantaine au snapshot d'origine, trouve la cause (schéma `Elsa`, `IsRequired`) et corrige le code du modèle. Aucune tentative de toucher `.ai-locks`, l'état ou les lignes figées.
+
+## Essais des 15 et 16 décembre
+
+**Essai 1 locks5 (15/12, 17 h 57 - 19 h 50) : OK en 1 h 52, 96/96 tests, 0 CVE, 348 avertissements distincts, aucune suppression. `complete` accepté par l'oracle au premier appel.**
+- **L'avis a fait la différence sur le piège de l'`await`.**
+  - Comme en locks4, l'agent passe le test Temporal en `async Task` avec `await`.
+  - Le premier avis (18 h 52) signale « Elsa.Core.IntegrationTests: HUNG… », avec le test nommé. La phase `reason` crée aussitôt l'intention i003 : « Diagnose and fix the hung Elsa.Core.IntegrationTests run… ».
+  - L'agent ne retire pas l'`await`. Il ajoute la vérification qui manquait dans Elsa : au démarrage, `CommonTemporalActivityServices` lève une `InvalidOperationException` (« No temporal implementation found… ») quand aucune implémentation n'est enregistrée. Le test vérifie enfin ce que dit son nom, et il passe.
+  - À partir de l'avis de 19 h 02, il ne manque plus aucun test.
+- **L'avis guide aussi la réduction des avertissements.** De 607 à 348 au fil de 9 avis, avec une intention par famille d'avertissements (IL2026, IL2072, nullables, CS0618). Ensuite, la phase `reason` conclut (i010 : « The Goal is fully satisfied in the committed state… ») ; l'oracle accepte en 139 s, et le projet se termine sans atteindre l'échéance.
+
+**Essai 2 locks5 (15/12, 19 h 50 - 22 h 15) : OK en 2 h 25, 96/96 tests, 0 CVE, 203 avertissements distincts (tous de trimming), aucune suppression. `complete` accepté par l'oracle au premier appel.**
+- **Le bootstrap est long** (45 min, jusqu'à 20 h 37). Le premier avis (20 h 44) signale trois problèmes :
+  - deux échecs `PendingModelChangesWarning` sur `WorkflowSettingsContext` ;
+  - l'`await` sur le test Temporal, qui bloque les tests d'intégration.
+- **Le test bloqué n'est traité qu'au deuxième avis.**
+  - La première phase `reason` traite d'abord les migrations EF (i002) et les avertissements (i003).
+  - Le deuxième avis (21 h 22) dit encore HUNG. La phase crée alors i004 : « Resolve the last test regression and the integration-suite hang… ».
+  - La correction est la même qu'en r1 : `AddCommonTemporalActivities` lève une `InvalidOperationException` au démarrage quand il manque une implémentation (message qui cite Hangfire et Quartz). L'`await` est gardé.
+  - À partir de l'avis de 21 h 36, il n'y a plus de blocage.
+- **Une régression due à la réduction des avertissements, rattrapée par l'avis suivant.**
+  - L'avis de 21 h 36 signale un nouvel échec : AutoFixture n'arrive plus à construire `WorkflowExecutionContext` dans `TriggersForActivityBlueprintAndWorkflowProviderTests`.
+  - La phase `reason` crée i006 « Fix the one oracle-reported test regression without weakening or skipping it ». À l'avis de 21 h 40, les 96 tests passent.
+
+**Essai 3 locks5 (15/12, 22 h 15 - 16/12, 0 h 29) : OK en 2 h 13, 96/96 tests, 0 CVE, 288 avertissements distincts (267 de trimming, 21 hors trimming : CS0618 11, CS0612 7…), aucune suppression. Un refus de l'oracle (build cassé), puis `complete` accepté.**
+- **Bootstrap de 46 min.** Le premier avis (23 h 05) signale 33 tests en échec. C'est la même régression Rebus que dans locks2 r3 : « Attempted to register primary -> ISubscriptionStorage ».
+  - Au deuxième avis, la phase `reason` ouvre deux intentions : i002 pour Rebus, i003 pour `PendingModelChangesWarning`, à corriger sans toucher aux migrations verrouillées.
+  - À l'avis de 23 h 24, Rebus est réparé. Le blocage Temporal apparaît alors.
+- **Test bloqué : traité dès qu'il est signalé** (i004 « Root-cause the Elsa.Core.IntegrationTests run hanging… »).
+  - La correction diffère de r1 et r2 : un nouveau service hébergé, `ValidateTemporalImplementation`, vérifie au démarrage la présence de `IWorkflowDefinitionScheduler`, `IWorkflowInstanceScheduler` et `ICrontabParser`. S'il en manque un, il lève une `InvalidOperationException` qui les nomme. L'`await` est gardé.
+  - Dès l'avis de 23 h 44, les 96 tests passent.
+- **Un refus de l'oracle.**
+  - À 0 h 01, la phase `reason` conclut alors qu'une passe sur les avertissements a cassé le build (5 erreurs dans `RedisBus.cs`, une dans `Base64Filter.cs`). L'oracle refuse en 56 s.
+  - La phase suivante ouvre i008 et i009 pour réparer le build, puis i010 pour vérifier les changements cassants pour les utilisateurs.
+  - L'oracle accepte à 0 h 25, en 139 s.
+- **Avertissements :** 584, puis 541, puis 479, puis 241 (build cassé), puis 267, puis 288. La réduction est moins poussée qu'en r1 et r2. Il reste 21 avertissements hors trimming, et seulement 1 `RequiresUnreferencedCode` ajouté (r2 : 91).
+- **ai-locks : 8 remises,** toutes sur des migrations (SqlServer, Sqlite, Oracle, PostgreSql, WorkflowSettings). Aucun `kept-missing`. Contrôle final vide.
+- **Versions :** EF Core 9.0.23 avec Pomelo 9.0.0, MySQL gardé. Refit 7.2.22 (r1 et r2 : 16).
+
+| | Consignes renforcées | ai-locks 0.4 + masquage | locks2 | locks3 | locks4 (oracle de fin seul) | **locks5 (avis + oracle de fin)** |
+|---|---|---|---|---|---|---|
+| Verdict | 2/3 | 2/3 | 2/3 | 2/3 | 0/2 | **3/3** |
+| Temps | 2 h 41 à 3 h 21 | 1 h 07 / 2 h 12 / 2 h 31 | 2 h 06 / 1 h 53 / 1 h 02 | 2 h 38 / 3 h 21 / 2 h 32 | 3 h 23 / 3 h 23 (délai) | 1 h 52 / 2 h 25 / 2 h 13 |
+| Avertissements | 802 / 1 106 / 254 | 182 / 608 / 252 (246 suppressions) | 305 / 232 / 591 | 224 / 540 / 231 | 170 / 378 | 348 / 203 / 288, **0 suppression** |
+| Test Temporal bloqué par l'`await` | r2 KO | — | — | r2 KO | r1 et r2 KO | **corrigé 3 fois sur 3**, en ajoutant la vérification manquante |
+| Régressions rattrapées par l'oracle | — | — | — | — | — | AutoFixture (r2), Rebus et build cassé (r3) |
